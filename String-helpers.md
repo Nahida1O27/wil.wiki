@@ -1,0 +1,166 @@
+**[WIL](https://github.com/Microsoft/wil/wiki/Home) string helpers**
+perform basic string manipulations. They augment the RAII resource types
+such as `unique_cotaskmem_string`, documented in [WIL Resource Wrappers
+(RAII)](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers).
+
+## wil::make\_something\_string
+
+The string maker functions accept a raw Unicode string pointer (or in
+rare cases, an ANSI string pointer) and an optional length. They return
+a suitably-specialized [unique\_any
+wrapper](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers#wil::unique_any).
+
+The string maker functions follow this
+pattern:
+
+``` cpp
+unique_something_string make_something_string         (PCWSTR source, size_t length = -1);
+unique_something_string make_something_string_nothrow (PCWSTR source, size_t length = -1);
+unique_something_string make_something_string_failfast(PCWSTR source, size_t length = -1);
+```
+
+If `source` is `nullptr`, then the functions return a zero-length string
+in a buffer with a capacity of `length + 1`.
+
+If `source` is not `nullptr`, then the functions return a string buffer
+of capacity `length + 1` consisting of the first `length` characters of
+`source`, followed by a null terminator. The `source` must be readable
+up to `length` characters.
+
+If `length` is `-1`, then the function behaves as if `length =
+wcslen(source)`. (In this case, `source` may not be `nullptr`.)
+
+  - The plain version throws if unable to allocate memory.
+  - The `nothrow` version returns an empty `unique_something_string` if
+    unable to allocate memory.
+  - The `failfast` version fails fast if unable to allocate memory.
+
+Available
+functions:
+
+| String type                   | Maker functions                         | Remarks                                                     |
+| ----------------------------- | --------------------------------------- | ----------------------------------------------------------- |
+| `unique_hlocal_string`        | `make_hlocal_string`, etc.              | Frees with `LocalFree`                                      |
+| `unique_hlocal_ansistring`    | `make_hlocal_ansistring`, etc.          | Frees with `LocalFree`, ANSI version                        |
+| `unique_hlocal_string_secure` | `make_hlocal_string_secure`, etc.       | Frees with `ZeroMemory` + `LocalFree`                       |
+| `unique_process_heap_string`  | `make_process_heap_string`, etc.        | Frees with `HeapFree`                                       |
+| `unique_cotaskmem_string`     | `make_cotaskmem_string`, etc.           | Frees with `CoTaskMemFree`                                  |
+| `unique_bstr`                 | `make_bstr`, etc.                       | Frees with `SysFreeString`                                  |
+| `unique_hglobal_string`       | None                                    | Frees with `GlobalFree`                                     |
+| `unique_hglobal_ansistring`   | None                                    | Frees with `GlobalFree`, ANSI version                       |
+| `unique_hstring`              | See below                               | Frees with `WindowsDeleteString`                            |
+| template: `string_type`       | `make_unique_string`<string_type>, etc. | Frees with the appropriate method for the given string type |
+
+Examples:
+
+``` cpp
+auto string = wil::make_cotaskmem_string(L"sample string");
+
+auto string = wil::make_cotaskmem_string(L"sample string", 3); // result is "sam"
+
+auto string = wil::make_cotaskmem_string(nullptr, 5); // room for 5 characters + terminating null
+
+auto string = wil::make_cotaskmem_string_nothrow(L"sample string");
+RETURN_IF_NULL_ALLOC(string);
+
+auto string = wil::make_unique_string<wil::unique_cotaskmem_string>(L"sample string");
+```
+
+### HSTRING\_BUFFERs
+
+WIL also provides methods to assist with two-phase creation of an
+`HSTRING` via an `HSTRING_BUFFER`:
+
+``` cpp
+// Definition:
+HRESULT make_hstring_from_buffer_nothrow(unique_hstring_buffer&& source, _Out_ HSTRING* promoted);
+unique_hstring make_hstring_from_buffer_failfast(unique_hstring_buffer&& source);
+unique_hstring make_hstring_from_buffer(unique_hstring_buffer&& source);
+
+// Usage:
+HRESULT Type::MakePath(_Out_ HSTRING* path)
+{
+    wchar_t* bufferStorage = nullptr;
+    wil::unique_hstring_buffer theBuffer;
+    RETURN_IF_FAILED(::WindowsPreallocateStringBuffer(65, &bufferStorage, &theBuffer));
+    RETURN_IF_FAILED(::PathCchCombine(bufferStorage, 65, m_foo, m_bar));
+    RETURN_IF_FAILED(wil::make_hstring_from_buffer_nothrow(wistd::move(theBuffer), path)));
+    return S_OK;
+}
+```
+
+## wil::str\_raw\_ptr
+
+This helper function unwraps a smart object until it finds a raw
+null-terminated Unicode string pointer (`PCWSTR`).
+
+``` cpp
+PCWSTR str_raw_ptr(anything);
+```
+
+The "anything" parameter can be
+
+  -   
+    `PCWSTR` (returns itself)
+    `HSTRING` (returns `WindowsGetStringRawBuffer`)
+    `const std::wstring&` (returns `c_str()`, requires stl.h)
+    `unique_any_t`<T> (recursively unwraps the object)
+
+The last rule means that you can pass, for example, a `unique_hstring`
+or `unique_cotaskmem_string`, and the `str_raw_ptr` will unwrap the
+`unique_ptr` to the inner object (`HSTRING` or `PCWSTR`) and then try to
+get a raw string pointer from the inner object.
+
+## wil::str\_concat
+
+These functions take any number of strings and concatenates them.
+
+  -   
+    `string_type str_concat`<string_type>`(...)`: Returns the
+    concatenated string, or throws on failure.
+    `string_type str_concat_failfast`<string_type>`(...)`: Returns the
+    concatenated string, or fails fast on failure.
+    `HRESULT str_concat_nothrow(buffer, ...)`: Concatenates the strings
+    to any existing contents of `buffer`. Returns an `HRESULT`
+    indicating success or failure.
+
+Remarks:
+
+  - The strings can be a mix of objects, as long as each one can be
+    resolved to a raw pointer by `str_raw_ptr`.
+  - You must pass at least one string. Null pointers are permitted and
+    treated the same as an empty string.
+  - The `string_type` can be anything supported by
+    `wil::details::string_maker`. In practice, this means that it can be
+      - `unique_process_heap_string`
+      - `unique_hlocal_string`
+      - `unique_hglobal_string`
+      - `unique_cotaskmem_string`
+      - `std::wstring` (requires `stl.h`)
+
+## wil::str\_printf
+
+These functions take a printf-style format string followed by a
+corresponding parameter list. The result is allocated by
+`wil::details::string_maker`.
+
+  -   
+    `string_type str_printf`<string_type>`(PCWSTR formatString, ...)`:
+    Returns the formatted string, or throws on failure.
+    `string_type str_printf_failfast`<string_type>`(PCWSTR formatString,
+    ...)`: Returns the formatted string, or fails fast on failure.
+    `HRESULT str_printf_nothrow(buffer, ...)`: Assigns the formatted
+    string to `buffer`. (Any existing contents of `buffer` are
+    overwritten.) Returns an `HRESULT` indicating success or
+failure.
+
+Examples:
+
+``` cpp
+auto fullName = wil::str_printf<wil::unique_cotaskmem_string>(L"%ls %ls", firstName.get(), lastName.get());
+
+auto fullName = wil::str_printf_failfast<wil::unique_cotaskmem_string>(L"%ls %ls", firstName.get(), lastName.get());
+
+wil::unique_cotaskmem_string fullName;
+RETURN_IF_FAILED(wil::str_printf_nothrow(fullName, L"%ls %ls", firstName.get(), lastName.get()));
+```

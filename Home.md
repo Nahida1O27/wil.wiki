@@ -160,8 +160,8 @@ macros don't have name collisions with other similarly named constructs.
 Example:
 
 ``` cpp
-constexpr GattCharacteristicConfigurationFlags c_validGattCharacteristicConfigurationFlags =
-    WI_COMPILETIME_COMBINE_FLAGS(GattCharacteristicConfigurationFlags::Notification, GattCharacteristicConfigurationFlags::Indication);
+constexpr MyApplicationFlags c_applicationFlags =
+    WI_COMPILETIME_COMBINE_FLAGS(MyApplicationFlags::Hidden, MyApplicationFlags::Indication);
 ```
 
 Macros will normally be in `WI_ALL_CAPS` to signify that they are macros

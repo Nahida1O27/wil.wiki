@@ -5,6 +5,15 @@ interfaces for common Windows coding patterns. For example, the [WIL
 resource wrappers](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers) include
 "unique\_ptr-like" wrappers for internal types, like HANDLEs and events.
 
+## Features
+
+For the coolest features, see:
+
+* [[Error handling helpers]]: easy-to-use macros to make handling error codes a breeze.
+* [[WinRT and COM wrappers]]: `unique_ptr`-like wrappers for COM and WinRT classes
+* [[RAII resource wrappers]]: `unique_ptr`-like wrappers for common Windows resources (like `HANDLE`s and events)
+* [[String helpers]]: simple helper functions for working with Windows strings
+
 ## Supported error handling styles
 
 WIL intends on being equally usable from both exception-based and

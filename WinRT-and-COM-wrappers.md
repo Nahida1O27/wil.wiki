@@ -78,8 +78,8 @@ policies.
     the raw pointer. If `ptr` is `nullptr`, then the constructed wrapper
     is empty.
 
-  - `com_ptr_t(const com_ptr_t<...>& other)` and `com_ptr_t(const
-    Microsoft::WRL::ComPtr<...>& other)` (copy constructor)  
+  - `com_ptr_t(const com_ptr_t<...>& other)` and  
+    `com_ptr_t(const Microsoft::WRL::ComPtr<...>& other)` (copy constructor)  
     Constructs an additional reference to the COM object represented by
     `other`. If the `other` is empty, then the constructed wrapper is
     also empty.
@@ -89,9 +89,8 @@ policies.
     `com_ptr_failfast<IStream>` because `IStream*` can be converted to
     `IUnknown*`. The error handling policies do not need to match.
 
-  - `com_ptr_t(com_ptr_t<...>&& other)` and
-    `com_ptr_t(Microsoft::WRL::ComPtr<...>&& other)` (move
-    constructor)  
+  - `com_ptr_t(com_ptr_t<...>&& other)` and  
+    `com_ptr_t(Microsoft::WRL::ComPtr<...>&& other)` (move constructor)  
     Transfers ownership of the COM object from `other` to the
     constructed wrapper.
     The `other` can be any kind of `com_ptr_t` or `ComPtr`, provided the
@@ -136,14 +135,14 @@ instead.
   - `T* const* addressof() const`  
     Const version of above. The returned pointer cannot be modified.
 
-  - `swap(com_ptr_t<T, ...>& other)` and
-    `swap(Microsoft::WRL::ComPtr`<T>`& other)`  
+  - `swap(com_ptr_t<T, ...>& other)` and  
+    `swap(Microsoft::WRL::ComPtr<T>& other)`  
     Swap pointers with another wrapper. The wrappers must wrap the same
     COM interface, but they can have different error policies. Also
     available as a free function for ADL purposes.
 
-  - `swap(com_ptr_t<T, ...>&& other)`and
-    `swap(Microsoft::WRL::ComPtr`<T>`&& other)` (rvalue reference)  
+  - `swap(com_ptr_t<T, ...>&& other)`and  
+    `swap(Microsoft::WRL::ComPtr<T>&& other)` (rvalue reference)  
     Swap pointers with another wrapper. The wrappers must wrap the same
     COM interface, but they can have different error policies.
 
@@ -291,8 +290,8 @@ HRESULT Example()
     Releases the current COM object and creates an additional reference
     to the COM object represented by the raw pointer.
 
-  - `operator=(const com_ptr_t<...>& other)` and `operator=(const
-    Microsoft::WRL::ComPtr<...>& other)`  
+  - `operator=(const com_ptr_t<...>& other)` and  
+    `operator=(const Microsoft::WRL::ComPtr<...>& other)`  
     Releases the current COM object and creates an additional reference
     to the COM object represented by `other`.
     The `other` can be any kind of `com_ptr_t` or `ComPtr`, provided the
@@ -301,7 +300,7 @@ HRESULT Example()
     `com_ptr_failfast<IStream>` because `IStream*` can be converted to
     `IUnknown*`. The error handling policies do not need to match.
 
-  - `operator=(com_ptr_t<...>&& other)` and
+  - `operator=(com_ptr_t<...>&& other)` and  
     `operator=(Microsoft::WRL::ComPtr<...>&& other)` (move assignment)  
     Releases the current COM object and transfers ownership of the COM
     object from `other` to the wrapper.

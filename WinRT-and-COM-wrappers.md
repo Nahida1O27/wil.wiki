@@ -1,4 +1,4 @@
-**[WIL](https://github.com/Microsoft/wil/wiki/Home) WinRT and COM
+**[[WIL|Home]] WinRT and COM
 wrappers** help you use COM pointers safely, just as though they were
 `std` smart pointers like `std::unique_ptr`.
 
@@ -12,10 +12,10 @@ The COM wrappers can be used by including the correct header file:
 
 ## wil::com\_ptr\_t
 
-Similar to WIL's [resource
-wrappers](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers), the COM wrappers
+Similar to WIL's
+[[resource wrappers|RAII resource wrappers]], the COM wrappers
 you are expected to use are based off of a template class,
-`wil::com_ptr_t`<T>, which serves as the basis for the WIL COM wrappers.
+`wil::com_ptr_t<T>`, which serves as the basis for the WIL COM wrappers.
 You should not need to to instantiate this class directly. Instead, use
 one of the **Aliases** defined below.
 
@@ -32,10 +32,8 @@ class com_ptr_t;
     usually the name of a COM interface (no trailing `*`).
     Note that the behavior of the wrapper class is slightly different if
     `T` is `IAgileReference` or `IWeakReference`. See
-    [`com_agile_ref`](#wil::com_agile_ref) and
-    [`com_weak_ref`](#wil::com_weak_ref) below for details.
-
-<!-- end list -->
+    [[com\_agile\_ref|WinRT and COM wrappers#wilcom_agile_ref]] and
+    [[com\_weak\_ref|WinRT and COM wrappers#wilcom_weak_ref]] below for details.
 
   - `err_policy`  
     The error handling policy. See the aliases below.
@@ -47,9 +45,9 @@ policies.
 
 | Alias                 | Policy                  | Description                                   |
 | --------------------- | ----------------------- | --------------------------------------------- |
-| `com_ptr`<T>          | `err_exception_policy`  | Throws exceptions on failure.                 |
-| `com_ptr_nothrow`<T>  | `err_returncode_policy` | Returns `HRESULT` values to indicate failure. |
-| `com_ptr_failfast`<T> | `err_failfast_policy`   | Terminates with a fast-fail on failure.       |
+| `com_ptr<T>`          | `err_exception_policy`  | Throws exceptions on failure.                 |
+| `com_ptr_nothrow<T>`  | `err_returncode_policy` | Returns `HRESULT` values to indicate failure. |
+| `com_ptr_failfast<T>` | `err_failfast_policy`   | Terminates with a fast-fail on failure.       |
 |                       |                         |                                               |
 
 ### API Reference
@@ -61,12 +59,8 @@ policies.
     `void` for exceptions and fail-fast policies, and `HRESULT` for the
     return-code policy.
 
-<!-- end list -->
-
   - `element_type`  
     The template type `T` being held by the `com_ptr_t`.
-
-<!-- end list -->
 
   - `pointer`  
     A pointer to the template type `T` being held by the `com_ptr_t`. In
@@ -77,19 +71,13 @@ policies.
   - `com_ptr_t()` (default constructor)  
     Constructs an empty wrapper.
 
-<!-- end list -->
-
   - `com_ptr_t(nullptr)`  
     Constructs an empty wrapper.
-
-<!-- end list -->
 
   - `com_ptr_t(T* ptr)`  
     Constructs an additional reference to the COM object represented by
     the raw pointer. If `ptr` is `nullptr`, then the constructed wrapper
     is empty.
-
-<!-- end list -->
 
   - `com_ptr_t(const com_ptr_t<...>& other)` and `com_ptr_t(const
     Microsoft::WRL::ComPtr<...>& other)` (copy constructor)  
@@ -98,11 +86,9 @@ policies.
     also empty.
     The `other` can be any kind of `com_ptr_t` or `ComPtr`, provided the
     underlying element of the source is compatible with the target. For
-    example, you can construct a `com_ptr_nothrow`<IUnknown> from a
-    `com_ptr_failfast`<IStream> because `IStream*` can be converted to
+    example, you can construct a `com_ptr_nothrow<IUnknown>` from a
+    `com_ptr_failfast<IStream>` because `IStream*` can be converted to
     `IUnknown*`. The error handling policies do not need to match.
-
-<!-- end list -->
 
   - `com_ptr_t(com_ptr_t<...>&& other)` and
     `com_ptr_t(Microsoft::WRL::ComPtr<...>&& other)` (move
@@ -123,12 +109,8 @@ policies.
     Returns the wrapped COM object, or `nullptr` if the wrapper is
     empty.
 
-<!-- end list -->
-
   - `void reset()`  
     Release the current COM object and leaves the wrapper empty.
-
-<!-- end list -->
 
   - `void reset(nullptr)`  
     Release the current COM object and leaves the wrapper empty.
@@ -140,14 +122,10 @@ instead.
     Release the current COM object and takes ownership of the provided
     raw pointer. If `ptr` is `nullptr`, then the wrapper is left empty.
 
-<!-- end list -->
-
   - `T* detach()`  
     Returns the current COM object and makes the wrapper empty. It is
     the caller's responsibility to release the returned raw pointer if
     non-null.
-
-<!-- end list -->
 
   - `T** addressof()`  
     Returns the address of the internal pointer without releasing the
@@ -156,20 +134,14 @@ instead.
     current COM object. For `_Out_` parameters, use the `&` operator,
     which releases the current COM object before returning the address.
 
-<!-- end list -->
-
   - `T* const* addressof() const`  
     Const version of above. The returned pointer cannot be modified.
-
-<!-- end list -->
 
   - `swap(com_ptr_t<T, ...>& other)` and
     `swap(Microsoft::WRL::ComPtr`<T>`& other)`  
     Swap pointers with another wrapper. The wrappers must wrap the same
     COM interface, but they can have different error policies. Also
     available as a free function for ADL purposes.
-
-<!-- end list -->
 
   - `swap(com_ptr_t<T, ...>&& other)`and
     `swap(Microsoft::WRL::ComPtr`<T>`&& other)` (rvalue reference)  
@@ -198,42 +170,38 @@ call to `QueryInterface`.
 All of the `query` and `copy` methods are `const`.
 
 <table>
-<thead>
-<tr class="header">
-<th><p>Direct</p></th>
-<th><p>Try</p></th>
-<th><p>Notes</p></th>
+<tr>
+<th>Direct</th>
+<th>Try</th>
+<th>Notes</th>
 </tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><p><code>com_ptr_t&lt;U&gt; query&lt;U&gt;()</code><br />
-<code>com_ptr_t&lt;U&gt; copy&lt;U&gt;()</code><br />
-see Note 1 below</p></td>
-<td><p><code>com_ptr_t&lt;U&gt; try_query&lt;U&gt;()</code><br />
-<code>com_ptr_t&lt;U&gt; try_copy&lt;U&gt;()</code></p></td>
-<td><p>The returned <code>com_ptr_t&lt;U&gt;</code> has the same error policy as the original wrapper.</p></td>
+<tr>
+<td><code>com_ptr_t&lt;U&gt; query&lt;U&gt;()</code><br>
+    <code>com_ptr_t&lt;U&gt; copy&lt;U&gt;()</code><br>
+    see Note 1 below</td>
+<td><code>com_ptr_t&lt;U&gt; try_query&lt;U&gt;()</code><br>
+    <code>com_ptr_t&lt;U&gt; try_copy&lt;U&gt;()</code></td>
+<td>Result has the same error policy as the original wrapper.</td>
 </tr>
-<tr class="even">
-<td><p><code>result query_to(U** p)</code><br />
-<code>result copy_to(U** p)</code></p></td>
-<td><p><code>bool try_query_to(U** p)</code><br />
-<code>bool try_copy_to(U** p)</code></p></td>
+<tr>
+<td><code>result query_to(U** p)</code><br>
+    <code>result copy_to(U** p)</code></td>
+<td><code>bool try_query_to(U** p)</code><br>
+    <code>bool try_copy_to(U** p)</code></td>
 <td></td>
 </tr>
-<tr class="odd">
-<td><p><code>result query_to(REFIID riid, void** ppv)</code><br />
-<code>result copy_to(REFIID riid, void** ppv)</code></p></td>
-<td><p><code>bool try_query_to(REFIID riid, void** ppv)</code><br />
-<code>bool try_copy_to(REFIID riid, void** ppv)</code></p></td>
+<tr>
+<td><code>result query_to(REFIID riid, void** ppv)</code><br>
+    <code>result copy_to(REFIID riid, void** ppv)</code></td>
+<td><code>bool try_query_to(REFIID riid, void** ppv)</code><br>
+    <code>bool try_copy_to(REFIID riid, void** ppv)</code></td>
 <td></td>
 </tr>
-<tr class="even">
-<td><p>If the query fails, reports failure according to the error policy.</p></td>
-<td><p>Returns an empty wrapper or <code>false</code> if the query fails.</p></td>
+<tr>
+<td>Reports failure according to the error policy.</td>
+<td>Returns an empty wrapper or <code>false</code> on failure.</td>
 <td></td>
 </tr>
-</tbody>
 </table>
 
   - Note 1: `query` and `copy` cannot be used with return-code policy.
@@ -320,13 +288,9 @@ HRESULT Example()
   - `operator=(nullptr)`  
     Releases the current COM object and leaves the wrapper empty.
 
-<!-- end list -->
-
   - `operator=(T* ptr)`  
     Releases the current COM object and creates an additional reference
     to the COM object represented by the raw pointer.
-
-<!-- end list -->
 
   - `operator=(const com_ptr_t<...>& other)` and `operator=(const
     Microsoft::WRL::ComPtr<...>& other)`  
@@ -334,11 +298,9 @@ HRESULT Example()
     to the COM object represented by `other`.
     The `other` can be any kind of `com_ptr_t` or `ComPtr`, provided the
     underlying element of the source is compatible with the target. For
-    example, you can construct a `com_ptr_nothrow`<IUnknown> from a
-    `com_ptr_failfast`<IStream> because `IStream*` can be converted to
+    example, you can construct a `com_ptr_nothrow<IUnknown>` from a
+    `com_ptr_failfast<IStream>` because `IStream*` can be converted to
     `IUnknown*`. The error handling policies do not need to match.
-
-<!-- end list -->
 
   - `operator=(com_ptr_t<...>&& other)` and
     `operator=(Microsoft::WRL::ComPtr<...>&& other)` (move assignment)  
@@ -347,8 +309,6 @@ HRESULT Example()
     The `other` can be any kind of `com_ptr_t` or `ComPtr`, provided the
     underlying element of the source is compatible with the target.
 
-<!-- end list -->
-
   - `T** operator&()`  
     Releases the current COM object and returns the address of the
     internal pointer.
@@ -356,31 +316,23 @@ HRESULT Example()
     COM object (in the rare case of an `_Inout_` parameter), use the
     `addressof` method.
 
-<!-- end list -->
-
   - `operator bool()`  
     Returns `true` if there is a current COM object, or `false` if the
     wrapper is empty.
-
-<!-- end list -->
 
   - `T* operator->() const`  
     Returns the wrapped COM object pointer. This crashes if the wrapper
     is empty.
 
-<!-- end list -->
-
   - `T& operator*() const`  
     Dereferences the wrapped COM object. This crashes if the wrapper is
     empty.
-
-<!-- end list -->
 
   - `==`, `!=`, `<`, `<=`, `>`, `>=` comparison operators  
     These perform comparison on the underlying raw pointers. The left
     and right sides can have different error policies, and the
     underlying pointers need only be convertible. For example, you can
-    compare a `com_ptr`<IUnknown> with a `ComPtr`<IStream>. You can also
+    compare a `com_ptr<IUnknown>` with a `ComPtr<IStream>`. You can also
     compare for equality and inequality with raw pointers and with
     `nullptr`.
 
@@ -389,7 +341,9 @@ HRESULT Example()
 wil::com\_ptr\_t supports exceptions and failfast that enables concise
 use like this.
 
-`someObj.query`<ISomeInterface>`()->CallMethod();`
+```
+someObj.query<ISomeInterface>()->CallMethod();
+```
 
 ComPtr only supports error codes. If you are using exceptions or desire
 failfast behavior, the choice is clear. If you are converting to
@@ -402,67 +356,63 @@ new code.
 
   - `T* com_raw_ptr(anything)`  
     Extracts the underlying raw pointer. `anything` can be a raw
-    pointer, a `com_ptr_t`<T>, a `WRL::ComPtr`<T>, or a C++/CX `T^` hat
+    pointer, a `com_ptr_t<T>`, a `WRL::ComPtr<T>`, or a C++/CX `T^` hat
     pointer. (For C++/CX hat pointers, the raw pointer is always
     `IInspectable*`.)
 
 <table>
-<thead>
-<tr class="header">
-<th><p>Direct</p></th>
-<th><p>Try</p></th>
+<tr>
+<th>Direct</th>
+<th>Try</th>
 </tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><p><code>com_ptr&lt;U&gt; com_query&lt;U&gt;(anything)</code><br />
-<code>com_ptr_failfast&lt;U&gt; com_query_failfast&lt;U&gt;(anything)</code><br />
-(no nothrow version)</p></td>
-<td><p><code>com_ptr&lt;U&gt; try_com_query&lt;U&gt;(anything)</code><br />
-<code>com_ptr_failfast&lt;U&gt; try_com_query_failfast&lt;U&gt;(anything)</code><br />
-<code>com_ptr_nothrow&lt;U&gt; try_com_query_nothrow&lt;U&gt;(anything)</code></p></td>
+<tr>
+<td><code>com_ptr&lt;U&gt; com_query&lt;U&gt;(anything)</code><br>
+    <code>com_ptr_failfast&lt;U&gt; com_query_failfast&lt;U&gt;(anything)</code><br>
+    (no nothrow version)</td>
+<td><code>com_ptr&lt;U&gt; try_com_query&lt;U&gt;(anything)</code><br>
+    <code>com_ptr_failfast&lt;U&gt; try_com_query_failfast&lt;U&gt;(anything)</code><br>
+    <code>com_ptr_nothrow&lt;U&gt; try_com_query_nothrow&lt;U&gt;(anything)</code></td>
 </tr>
-<tr class="even">
-<td><p><code>com_ptr&lt;U&gt; com_copy&lt;U&gt;(anything)</code><br />
-<code>com_ptr_failfast&lt;U&gt; com_copy_failfast&lt;U&gt;(anything)</code><br />
-(no nothrow version)</p></td>
-<td><p><code>com_ptr&lt;U&gt; try_com_copy&lt;U&gt;(anything)</code><br />
-<code>com_ptr_failfast&lt;U&gt; try_com_copy_failfast&lt;U&gt;(anything)</code><br />
-<code>com_ptr_nothrow&lt;U&gt; try_com_copy_nothrow&lt;U&gt;(anything)</code></p></td>
+<tr>
+<td><code>com_ptr&lt;U&gt; com_copy&lt;U&gt;(anything)</code><br>
+    <code>com_ptr_failfast&lt;U&gt; com_copy_failfast&lt;U&gt;(anything)</code><br>
+    (no nothrow version)</td>
+<td><code>com_ptr&lt;U&gt; try_com_copy&lt;U&gt;(anything)</code><br>
+    <code>com_ptr_failfast&lt;U&gt; try_com_copy_failfast&lt;U&gt;(anything)</code><br>
+    <code>com_ptr_nothrow&lt;U&gt; try_com_copy_nothrow&lt;U&gt;(anything)</code></td>
 </tr>
-<tr class="odd">
-<td><p><code>void com_query_to(anything, U** p)</code><br />
-<code>void com_query_to_failfast(anything, U** p)</code><br />
-<code>HRESULT com_query_to_nothrow(anything, U** p)</code></p></td>
-<td><p><code>bool try_com_query_to(anything, U** p)</code><br />
-<code>bool try_com_query_to_failfast(anything, U** p)</code><br />
-<code>bool try_com_query_to_nothrow(anything, U** p)</code></p></td>
+<tr>
+<td><code>void com_query_to(anything, U** p)</code><br>
+    <code>void com_query_to_failfast(anything, U** p)</code><br>
+    <code>HRESULT com_query_to_nothrow(anything, U** p)</code></td>
+<td><code>bool try_com_query_to(anything, U** p)</code><br>
+    <code>bool try_com_query_to_failfast(anything, U** p)</code><br>
+    <code>bool try_com_query_to_nothrow(anything, U** p)</code></td>
 </tr>
-<tr class="even">
-<td><p><code>void com_copy_to(anything, U** p)</code><br />
-<code>void com_copy_to_failfast(anything, U** p)</code><br />
-<code>HRESULT com_copy_to_nothrow(anything, U** p)</code></p></td>
-<td><p><code>bool try_com_copy_to(anything, U** p)</code><br />
-(no fastfail version)<br />
-(no nothrow version)</p></td>
+<tr>
+<td><code>void com_copy_to(anything, U** p)</code><br>
+    <code>void com_copy_to_failfast(anything, U** p)</code><br>
+    <code>HRESULT com_copy_to_nothrow(anything, U** p)</code></td>
+<td><code>bool try_com_copy_to(anything, U** p)</code><br>
+    (no fastfail version)<br>
+    (no nothrow version)</td>
 </tr>
-<tr class="odd">
-<td><p><code>void com_query_to(anything, REFIID riid, void** ppv)</code><br />
-<code>void com_query_to_failfast(anything, REFIID riid, void** ppv)</code><br />
-<code>HRESULT com_query_to_nothrow(anything, REFIID riid, void** ppv)</code></p></td>
-<td><p><code>bool try_com_query_to(anything, REFIID riid, void** ppv)</code><br />
-<code>bool try_com_query_to_failfast(anything, REFIID riid, void** ppv)</code><br />
-<code>bool try_com_query_to_nothrow(anything, REFIID riid, void** ppv)</code></p></td>
+<tr>
+<td><code>void com_query_to(anything, REFIID riid, void** ppv)</code><br>
+    <code>void com_query_to_failfast(anything, REFIID riid, void** ppv)</code><br>
+    <code>HRESULT com_query_to_nothrow(anything, REFIID riid, void** ppv)</code></td>
+<td><code>bool try_com_query_to(anything, REFIID riid, void** ppv)</code><br>
+    <code>bool try_com_query_to_failfast(anything, REFIID riid, void** ppv)</code><br>
+    <code>bool try_com_query_to_nothrow(anything, REFIID riid, void** ppv)</code></td>
 </tr>
-<tr class="even">
-<td><p><code>void com_copy_to(anything, REFIID riid, void** ppv)</code><br />
-<code>void com_copy_to_failfast(anything, REFIID riid, void** ppv)</code><br />
-<code>HRESULT com_copy_to_nothrow(anything, REFIID riid, void** ppv)</code></p></td>
-<td><p><code>bool try_com_copy_to(anything, REFIID riid, void** ppv)</code><br />
-(no fastfail version)<br />
-(no nothrow version)</p></td>
+<tr>
+<td><code>void com_copy_to(anything, REFIID riid, void** ppv)</code><br>
+    <code>void com_copy_to_failfast(anything, REFIID riid, void** ppv)</code><br>
+    <code>HRESULT com_copy_to_nothrow(anything, REFIID riid, void** ppv)</code></td>
+<td><code>bool try_com_copy_to(anything, REFIID riid, void** ppv)</code><br>
+    (no fastfail version)<br>
+    (no nothrow version)</p></td>
 </tr>
-</tbody>
 </table>
 
 These are free function versions of the query and copy methods. They
@@ -477,14 +427,10 @@ perform a COM operation on it.
     Takes anything that `com_raw_ptr` accepts, converts it to
     `IInspectable*`, and then to `Object^`.
 
-<!-- end list -->
-
   - `U^ wil::cx_safe_cast<U>(anything)`  
     Takes anything that `com_raw_ptr` accepts, converts it to
     `IInspectable*`, and then to `Object^`, and then `safe_cast`s it to
     `U^`.
-
-<!-- end list -->
 
   - `U^ wil::cx_dynamic_cast<U>(anything)`  
     Takes anything that `com_raw_ptr` accepts, converts it to
@@ -594,39 +540,35 @@ with a null pointer (for `com_weak_copy_nothrow`).
     `CLSCTX_INPROC_SERVER`.
 
 <table>
-<thead>
-<tr class="header">
-<th><p>Error policy</p></th>
-<th><p>CoCreateInstance helper</p></th>
-<th><p>CoGetClassObject helper</p></th>
+<tr>
+<th>Error policy</th>
+<th>CoCreateInstance helper</th>
+<th>CoGetClassObject helper</th>
 </tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><p><code>err_exception_policy</code><br />
-Throws on failure.</p></td>
-<td><p><code>com_ptr</code><Interface><code> CoCreateInstance&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br />
-<code>com_ptr</code><IUnknown><code> CoCreateInstance</code><Class><code>(DWORD dwClsContext)</code></p></td>
-<td><p><code>com_ptr</code><Interface><code> CoGetClassObject&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br />
-<code>com_ptr</code><IUnknown><code> CoGetClassObject</code><Class><code>(DWORD dwClsContext)</code></p></td>
+<tr>
+<td><code>err_exception_policy</code><br>
+    Throws on failure.</td>
+<td><code>com_ptr</code><Interface><code> CoCreateInstance&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
+    <code>com_ptr</code><IUnknown><code> CoCreateInstance</code><Class><code>(DWORD dwClsContext)</code></td>
+<td><code>com_ptr</code><Interface><code> CoGetClassObject&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
+    <code>com_ptr</code><IUnknown><code> CoGetClassObject</code><Class><code>(DWORD dwClsContext)</code></td>
 </tr>
-<tr class="even">
-<td><p><code>err_failfast_policy</code><br />
-Fails fast on failure.</p></td>
-<td><p><code>com_ptr_failfast</code><Interface><code> CoCreateInstanceFailFast&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br />
-<code>com_ptr_failfast</code><IUnknown><code> CoCreateInstanceFailFast</code><Class><code>(DWORD dwClsContext)</code></p></td>
-<td><p><code>com_ptr_failfast</code><Interface><code> CoGetClassObjectFailFast&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br />
-<code>com_ptr_failfast</code><IUnknown><code> CoGetClassObjectFailFast</code><Class><code>(DWORD dwClsContext)</code></p></td>
+<tr>
+<td><code>err_failfast_policy</code><br>
+    Fails fast on failure.</td>
+<td><code>com_ptr_failfast</code><Interface><code> CoCreateInstanceFailFast&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
+    <code>com_ptr_failfast</code><IUnknown><code> CoCreateInstanceFailFast</code><Class><code>(DWORD dwClsContext)</code></td>
+<td><code>com_ptr_failfast</code><Interface><code> CoGetClassObjectFailFast&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
+    <code>com_ptr_failfast</code><IUnknown><code> CoGetClassObjectFailFast</code><Class><code>(DWORD dwClsContext)</code></td>
 </tr>
-<tr class="odd">
-<td><p><code>err_returncode_policy</code><br />
-Returns empty on failure.</p></td>
-<td><p><code>com_ptr_nothrow</code><Interface><code> CoCreateInstanceNoThrow&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br />
-<code>com_ptr_nothrow</code><IUnknown><code> CoCreateInstanceNoThrow</code><Class><code>(DWORD dwClsContext)</code></p></td>
-<td><p><code>com_ptr_nothrow</code><Interface><code> CoGetClassObjectNoThrow&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br />
-<code>com_ptr_nothrow</code><IUnknown><code> CoGetClassObjectNoThrow</code><Class><code>(DWORD dwClsContext)</code></p></td>
+<tr>
+<td><code>err_returncode_policy</code><br>
+    Returns empty on failure.</td>
+<td><code>com_ptr_nothrow</code><Interface><code> CoCreateInstanceNoThrow&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
+    <code>com_ptr_nothrow</code><IUnknown><code> CoCreateInstanceNoThrow</code><Class><code>(DWORD dwClsContext)</code></td>
+<td><code>com_ptr_nothrow</code><Interface><code> CoGetClassObjectNoThrow&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
+    <code>com_ptr_nothrow</code><IUnknown><code> CoGetClassObjectNoThrow</code><Class><code>(DWORD dwClsContext)</code></td>
 </tr>
-</tbody>
 </table>
 
 ## Stream helpers
@@ -702,17 +644,17 @@ being written; the problem is that the stream is full.
 
 ## String stream helpers
 
-| Function                  |
-| ------------------------- |
-| `void`                    |
-| `HRESULT`                 |
-| `unique_cotaskmem_string` |
-| `HRESULT`                 |
+| Return value              | Function                  |
+| ------------------------- | ------------------------- |
+| `void`                    | `stream_write_string(ISequentialStream* stream, const wchar_t sourceString, size_t characterCount)` |
+| `HRESULT`                 | `stream_write_string_nothrow(ISequentialStream* stream, const wchar_t* sourceString, size_t characterCount)` |
+| `unique_cotaskmem_string` | `stream_read_string(ISequentialStream* stream, options = returns_empty)` |
+| `HRESULT`                 | `stream_read_string_nothrow(ISequentialStream* stream, PWSTR* result, options = returns_empty)` |
 
 The `stream_write_string` functions write a counted string to the
 stream. The format is a 16-bit character count, followed by that many
 16-bit values. No null terminator is appended. This is the same format
-used by the `IStream_WriteStr` function.
+used by the [`IStream_WriteStr`](https://docs.microsoft.com/en-us/windows/desktop/api/shlwapi/nf-shlwapi-istream_writestr) function.
 
 The `characterCount` is typically `wcslen(sourceString)`, but can be
 less if you need to write only a portion of the string.
@@ -768,8 +710,7 @@ position to the moved-to object. The moved-from object becomes empty.
 
 **Constructor**
 
-  -   
-    `stream_position_saver(IStream* stream)`
+  - `stream_position_saver(IStream* stream)`  
     Captures the position of the stream for future restoration. Throws
     if the position of the stream cannot be obtained. The `stream` can
     be `nullptr`, in which case no position is saved.
@@ -788,21 +729,15 @@ position to the moved-to object. The moved-from object becomes empty.
     stream. Throws if the position cannot be obtained. Crashes if the
     `stream_position_saver` is empty.
 
-<!-- end list -->
-
   - `unsigned long long position()`  
     Returns the captured position. Returns a garbage value if the
     `stream_position_saver` is empty.
-
-<!-- end list -->
 
   - `void reset()`  
     Restores the saved position of the stream. Throws if the position
     cannot be restored. The `stream_position_saver` continues to
     remember this position and will restore the position again at
     destruction.
-
-<!-- end list -->
 
   - `void reset(IStream* newStream)`  
     Restores the saved position of the stream and captures the position
@@ -812,8 +747,6 @@ position to the moved-to object. The moved-from object becomes empty.
     the new stream cannot be obtained, we will incorrectly set its
     position to the position captured from the original stream.) The
     `newStream` may not be `nullptr`.
-
-<!-- end list -->
 
   - `void dismiss()`  
     Cancels the restoration of the saved stream position and makes the
@@ -826,7 +759,7 @@ position to the moved-to object. The moved-from object becomes empty.
 `wil::unique_set_site_null_call` is an RAII type that calls
 `IObjectWithSite::SetSite(nullptr)` on destruction. it follows the
 `unique_com_call` pattern; see
-[|`unique_com_call`](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers#wil::unique_com_call)
+[[unique\_com\_call|RAII-resource-wrappers#wilunique_com_call]]
 for further details.
 
 This is usually not constructed explicitly, but is rather returned by

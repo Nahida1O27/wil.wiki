@@ -1,5 +1,5 @@
 The **`safe_cast`** template library in
-[WIL](https://github.com/Microsoft/wil/wiki/Home) is a set of
+[[WIL|Home]] is a set of
 template functions that provide a standard way to perform potentially
 unsafe integral casts. It should be used on narrowing casts, sign change
 casts, or casts that involve `size_t` or other types whose size varies
@@ -8,7 +8,7 @@ based on target architecture.
 Whether a cast is safe or potentially unsafe is determined at compile
 time through SFINAE:
 
-  - If a cast is determined to be unsafe, `safe_cast` wraps the
+  - If a cast is determined to be potentially unsafe, `safe_cast` wraps the
     appropriate integral cast defined in `intsafe.h`, checks the
     `HRESULT`, and handles the error case when the cast fails.
   - If a cast is known to always be safe, `safe_cast` will simply
@@ -28,33 +28,25 @@ project add the below includes to the source file or precompiled header.
 
 `#include <wil\safecast.h>`
 
-All variants are defined in the `wil::` namespace.
+All functions are defined in the `wil::` namespace.
 
-## Fail Fast
+## Functions
 
-`NewT safe_cast_failfast`<NewT>`(OldT val)`
+| Potentially-unsafe conversion | Notes |
+|-------------------------------|-------|
+| `t = safe_cast<T>(val);` | Throws if conversion fails. Must `#define WIL_ENABLE_EXCEPTIONS`. |
+| `t = safe_cast_failfast<T>(val);` | Fails fast if conversion fails. |
+| `hr = safe_cast_nothrow<T>(val, &t);` | Returns `HRESULT` representing success/failure. |
 
-If the `intsafe` conversion function returns a failed `HRESULT`,
-`safe_cast_failfast` will failfast with the failed `HRESULT`.
+| Always-safe conversion | Notes |
+|------------------------|-------|
+| `t = safe_cast<T>(val);` | Must `#define WIL_ENABLE_EXCEPTIONS`. 
+| `t = safe_cast_failfast<T>(val);` | |
+| `t = safe_cast_nothrow<T>(val);` | |
 
-## Exception
+Note that for `safe_cast_nothrow<T>`, you must choose the appropriate overload depending on whether the conversion is potentially-unsafe or always-safe. You will get an error if you choose the wrong one.
 
-`NewT safe_cast`<NewT>`(OldT val)`
-
-If the `intsafe` conversion function returns a failed `HRESULT`,
-`safe_cast` will throw the failed HRESULT. Note, this variant is only
-available if you have exceptions enabled and `WIL_ENABLE_EXCEPTIONS` is
-defined.
-
-## HRESULT (nothrows)
-
-`NewT safe_cast_nothrows`<NewT>`(OldT val)`  
-`HRESULT safe_cast_nothrows(OldT val, NewT &newVal)`
-
-The one-parameter version is only valid when the conversion is known to
-be safe; if it is used on an unsafe or potentially unsafe cast, the
-compilation will fail and say to use the two-parameter version, which
-returns the `HRESULT` from `intsafe`.
+In all cases, the reported error is the `HRESULT` from the `intsafe` conversion function.
 
 # Native wchar\_t
 

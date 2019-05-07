@@ -106,7 +106,7 @@ size_t ExceptionBasedFunction(IBarMaker* barMaker)
 
 The THROW\_XXXX macros result in throwing a `wil::ResultException` in
 pure C++ and a
-[<Platform::Exception>`^`](https://docs.microsoft.com/en-us/cpp/cppcx/platform-exception-class?view=vs-2019)
+[`Platform::Exception^`](https://docs.microsoft.com/en-us/cpp/cppcx/platform-exception-class?view=vs-2019)
 in C++/CX. The exception carries with it the error code and all known
 information (usually file and line number) about the origin of the
 failure.
@@ -277,7 +277,7 @@ failures:
 RETURN_IF_FAILED_EXPECTED(GetGenericProperty(propertySet, key, &propertyValue));
 
 // hwnd may become invalid at any time so failure here is expected
-RETURN_IF_WIN32_BOOL_FALSE_EXPECTED(::SetWindowBand(hwnd, hwndInsertAfter, static_cast<ZBID>(zbid)));
+RETURN_IF_WIN32_BOOL_FALSE_EXPECTED(::GetWindowRect(hwnd, &rc));
 ```
 
 It is better to only treat the specific expected error code(s) as
@@ -286,11 +286,11 @@ using this macro, listing the expected errors at the end (up to
 4):
 
 ``` cpp
-// the error contract of this function returns the error E_NOT_SET when the property is not present
-RETURN_IF_FAILED_WITH_EXPECTED(m_componentUIServer->ShowComponent(hostProcessId, componentViewId), E_NOT_SET);
+// the error contract of this function returns the error E_NOT_SET when the component is not present
+RETURN_IF_FAILED_WITH_EXPECTED(m_componentManager->ShowComponent(componentId), E_NOT_SET);
 
 // A more verbose way to do the same
-const auto hr = m_componentUIServer->ShowComponent(hostProcessId, componentViewId);
+const auto hr = m_componentManager->ShowComponent(componentId);
 RETURN_IF_FAILED_EXPECTED(hr, FAILED(hr) && hr == E_NOT_SET);
 RETURN_IF_FAILED(hr);
 ```
@@ -560,13 +560,13 @@ effects. The design enables this to be done with a minimal impact and no
 changes to control flow. For example this code:
 
 ``` cpp
-hr = IsCallerRunningInAppContainer(&fInAppContainer);
+hr = GetCallerProcessId(&processId);
 ```
 
 Can be changed as follows to enable logging.
 
 ``` cpp
-hr = LOG_IF_FAILED(IsCallerRunningInAppContainer(&fInAppContainer));
+hr = LOG_IF_FAILED(GetCallerProcessId(&processId));
 ```
 
 ## Macro reference
@@ -644,7 +644,7 @@ THROW_IF_FAILED(itemArray->GetCount(&count));
 ```
 
 ``` cpp
-FAIL_FAST_IF_FAILED(m_spSessionPrivate->RemoveListener(this));
+FAIL_FAST_IF_FAILED(m_spSession->RemoveListener(this));
 ```
 
 #### Win32 APIs returning a BOOL result where GetLastError must be called on failure
@@ -692,7 +692,7 @@ THROW_IF_NULL_ALLOC(m_session);
 ```
 
 ``` cpp
-description = wil::unique_bstr(FAIL_FAST_IF_NULL_ALLOC(::SysAllocStringLen(L"", errorLength)));
+description = wil::unique_bstr(FAIL_FAST_IF_NULL_ALLOC(::SysAllocString(L"Answer")));
 ```
 
 #### Report a specified HRESULT based upon a condition or null check
@@ -727,8 +727,8 @@ pointer is null. Guarantees failure even if last error is not properly
 set.
 
 ``` cpp
-DWORD WaitStatus = WaitForSingleObject(Pi.hProcess, INFINITE);
-THROW_LAST_ERROR_IF(WaitStatus == WAIT_FAILED);
+DWORD waitStatus = WaitForSingleObject(pi.hProcess, INFINITE);
+THROW_LAST_ERROR_IF(waitStatus == WAIT_FAILED);
 ```
 
 ``` cpp
@@ -923,7 +923,7 @@ WIL's exception barriers (including the `CATCH_RETURN()` macro above)
 catch ALL exceptions, log them to any configured telemetry (console by
 default), and convert them to an HRESULT. Supported exception types are:
 
-  - <Platform::Exception>`^` (the given HRESULT)
+  - `Platform::Exception^` (the given HRESULT)
   - `wil::ResultException` (the given HRESULT)
   - `std::bad_alloc` (E\_OUTOFMEMORY)
   - `std::exception` derived exception
@@ -1242,8 +1242,7 @@ means that any dev that disables the telemetry may unintentionally
 create a circular reference bug by silencing this callback.
 
 In this particular example, it would be better to clean up via
-\[<https://osgwiki.com/wiki/WIL_Resource_Wrappers_(RAII)#wil>::scope\_exit
-scope\_exit\]:
+`scope_exit`:
 
 ``` cpp
 // Clean up on failure, otherwise we leak (circular reference).

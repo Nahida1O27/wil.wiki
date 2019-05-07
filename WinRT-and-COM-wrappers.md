@@ -48,7 +48,6 @@ policies.
 | `com_ptr<T>`          | `err_exception_policy`  | Throws exceptions on failure.                 |
 | `com_ptr_nothrow<T>`  | `err_returncode_policy` | Returns `HRESULT` values to indicate failure. |
 | `com_ptr_failfast<T>` | `err_failfast_policy`   | Terminates with a fast-fail on failure.       |
-|                       |                         |                                               |
 
 ### API Reference
 

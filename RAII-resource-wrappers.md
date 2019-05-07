@@ -43,9 +43,9 @@ creating new smart pointer types, WIL depends on the headers below:
 
 | Resource              | Prerequisite |
 | --------------------- | ------------ |
-| `wil::weak_*`         | <memory>     |
-| `wil::shared_*`       | <memory>     |
-| `wil::make_*_nothrow` | <new>        |
+| `wil::weak_*`         | `<memory>`   |
+| `wil::shared_*`       | `<memory>`   |
+| `wil::make_*_nothrow` | `<new>`      |
 
 ## Resource Patterns
 
@@ -61,34 +61,34 @@ for complete reference.
 An overview of WIL's resource
     patterns:
 
-  - [`wil::unique_any`](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers#wil::unique_any)
+  - [[wil::unique\_any|RAII resource wrappers#wilunique_any]]
       - Manages an opaque handle type (`HANDLE`, `HKEY`,
         `PSECURITY_DESCRIPTOR`,
     etc.)
-  - [`wil::unique_any_array_ptr`](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers#wil::unique_any_array_ptr)
+  - [[wil::unique\_any\_array\_ptr|RAII resource wrappers#wilunique_any_array_ptr]]
       - Manages an allocated array of some other raw type that may
         itself need managed (`DWORD`, `HANDLE`, `IFoo*`,
     etc.)
-  - [`wil::unique_struct`](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers#wil::unique_struct)
+  - [[wil::unique\_struct|RAII resource wrappers#wilunique_struct]]
       - Manages a raw structure that requires some form of cleanup
         (`VARIANT`, `PROCESS_INFORMATION`,
     etc.)
-  - [`wistd::unique_ptr`](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers#wistd::unique_ptr)
+  - [[wistd::unique\_ptr|RAII resource wrappers#wistdunique_ptr]]
       - Manages a pointer to a typed allocation of any
     kind
-  - [`wil::unique_com_token`](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers#wil::unique_com_token)
+  - [[wil::unique\_com\_token|RAII resource wrappers#wilunique_com_token]]
       - Manages a handle or token type retrieved from and freed with a
         COM interface (`HENDPOINT`, `DWORD` subscription tokens,
     etc.)
-  - [`wil::unique_com_call`](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers#wil::unique_com_call)
+  - [[wil::unique\_com\_call|RAII resource wrappers#wilunique_com_call]]
       - Manages a call made with a specific COM interface
         (`IClosable::Close`,
     etc.)
-  - [`wil::unique_call`](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers#wil::unique_call)
+  - [[wil::unique\_call|RAII resource wrappers#wilunique_call]]
       - Manages a call made on a global method (`CoUninitialize`,
         `CoRevertToSelf`,
     etc.)
-  - [`wil::scope_exit`](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers#wil::scope_exit)
+  - [[wil::scope\_exit|RAII resource wrappers#wilscope_exit]]
       - Manages a caller supplied lambda to be executed
 
 ### wil::unique\_any
@@ -130,8 +130,8 @@ Key differences from std::unique\_ptr are:
 Basic usage is covered in the sample below. See the reference for
 [`std::unique_ptr`](http://en.cppreference.com/w/cpp/memory/unique_ptr)
 for the complete rundown of the interface that unique\_any is modeled
-(nearly identically) after. See [WIL Resource Wrapper
-details](https://github.com/Microsoft/wil/wiki/RAII-Resource-wrapper-details) for further
+(nearly identically) after. See
+[[RAII Resource wrapper details]] for further
 information.
 
 ``` cpp
@@ -548,8 +548,7 @@ There are special helpers if the wrapped value is a
 
 Access levels
 
-See [WIL Resource Wrapper
-details](https://github.com/Microsoft/wil/wiki/RAII-Resource-wrapper-details) for further
+See [[RAII Resource wrapper details]] for further
 information and even more advanced usage.
 
 #### Using `shared_any`, a reference counted version of `unique_any`
@@ -567,7 +566,7 @@ using shared_handle = wil::shared_any<unique_handle>;
 The basic usage contract for a shared\_handle is the union of the
 [`std::shared_ptr`<T>](http://en.cppreference.com/w/cpp/memory/shared_ptr)
 contract and WIL's
-[unique\_any](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers#Usage_2)
+[[unique\_any|RAII resource wrappers#wilunique_any]]
 contract.
 
 The key difference to point out is that since `shared_ptr` is an
@@ -1024,13 +1023,13 @@ To enable the token to be freed from the given interface,
 `unique_com_token` requires both the token and the interface pointer and
 will hold a strong reference to the interface.
 
-Take for example, the HENDPOINT token both retrieved and freed from
-methods on the IMessageSession
+Take for example, the `DWORD` token both retrieved and freed from
+methods on the `IConnectionPoint`
 interface:
 
 ``` cpp
-    STDMETHOD(OpenEndpoint)(const MsgRoutingInfo* infoEndpoint, _Out_ HENDPOINT* pResult) PURE;
-    STDMETHOD(CloseEndpoint)(HENDPOINT target) PURE;
+    STDMETHOD(Advise)(IUnknown* sink, _Out_ DWORD* cookie) PURE;
+    STDMETHOD(Unadvise)(DWORD cookie) PURE;
 ```
 
 To use `unique_com_token` on this token, you would first define a
@@ -1038,9 +1037,9 @@ function that accepts the interface and can free the given
 token:
 
 ``` cpp
-inline void __stdcall IMessageSessionCloseEndpoint(IMessageSession* source, HENDPOINT token)
+inline void __stdcall IConnectionPointUnadvise(IConnectionPoint* source, DWORD cookie)
 {
-    source->CloseEndpoint(token);
+    source->Unadvise(cookie);
 }
 ```
 
@@ -1049,65 +1048,67 @@ interface
 token:
 
 ``` cpp
-using unique_hendpoint = unique_com_token<IMessageSession, HENDPOINT, decltype(IMessageSessionCloseEndpoint), IMessageSessionCloseEndpoint>;
+using unique_connection_point_cookie =
+    unique_com_token<IConnectionPoint, DWORD, decltype(IConnectionPointUnadvise), IConnectionPointUnadvise>;
 ```
 
 Using the newly defined type:
 
 ``` cpp
-wil::unique_hendpoint endpoint;
+wil::unique_connection_point_cookie cookie;
 
-endpoint.associate(messageSession);
-THROW_IF_FAILED(messageSession->OpenEndpoint(info, &endpoint));
+cookie.associate(connection_point);
+THROW_IF_FAILED(connection_point->Advise(sink, &cookie));
 ```
 
 #### Usage
 
 Basic usage is covered in the sample below. Semantically, the usage
 matches
-[unique\_any](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers#wil::unique_any)
+[[unique\_any|RAII resource wrappers#wilunique_any]]
 almost identically with the addition of additionally managing the owning
 interface.
 
 ``` cpp
-// Construct a new pointer with a resource
-wil::unique_hendpoint ptr(owningComPtr, token);
+// Construct a new pointer with an existing token
+wil::unique_connection_point_cookie registration(existing_source, existing_cookie);
 
 // Retrieve the token
-auto resource = ptr.get();
+auto cookie = registration.get();
 
 // Check validity of the token
-if (ptr)
+if (registration)
 {
-    // resource is assigned
+    // token is assigned
 }
 
-// Free the current resource and take a strong reference to the owning com ptr
+// Free the current token and take a strong reference to a new source
 // Note: Works to prepare for use with the '&' operator
-ptr.associate(owningComPtr);
+registration.associate(new_source);
 
-// Free the resource; releases token and the owning com ptr
-ptr.reset();
+// Releases token and the source
+registration.reset();
 
-// Free and replace the token, preserving the owning com ptr
-ptr.reset(token);
+// Free and replace the token, preserving the source
+registration.reset(new_token);
 
-// Free and replace the resource
-ptr.reset(owningComPtr, token);
+// Free and replace both the source and the token
+registration.reset(new_source, new_token);
 
-// Detach token from the pointer without freeing; requires COM pointer to be externally held
-auto resource = ptr.release();
+// Detach token from the registration without freeing.
+// Note: Requires caller to have an existing reference to the source.
+auto resource = registration.release();
 
 // Return the address of the internal token for out parameter use
-// Note:  Also frees any currently held token; requires previous associate call
-WindowsApiCall(&ptr);
+// Note:  Also frees any currently held token; requires previous associate call.
+WindowsApiCall(&resource);
 
 // Return the address of the internal token for in-out parameter use
-// Note: Requires previous associate call
+// Note: Requires previous associate call.
 WindowsApiCall(ptr.addressof());
 
-// Swap resources between smart pointers
-ptr.swap(ptr2);
+// Swap resources
+registration.swap(registration2);
 ```
 
 ### wil::unique\_com\_call
@@ -1132,8 +1133,7 @@ inline void __stdcall CloseIClosable(IClosable* source)
 ```
 
 This function is then used to define a smart pointer to manage the
-interface
-token:
+interface:
 
 ``` cpp
 using unique_closable_call = unique_com_call<IClosable, decltype(CloseIClosable), CloseIClosable>;
@@ -1147,13 +1147,14 @@ THROW_IF_FAILED(IStorageFile_OpenAsync(file.Get(), FileAccessMode_Read, &randomA
 auto closable = wil::com_query<IClosable>(randomaccessStream);
 wil::unique_closable_call close(closable.get());
 // code ...
+// "close" destructor calls IClosable::Close.
 ```
 
 #### Usage
 
 Basic usage is covered in the sample below. Semantically, the usage
 matches
-[unique\_any](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers#wil::unique_any)
+[[unique\_any|RAII resource wrappers#wilunique_any]]
 almost identically. The only difference is that this class manages the
 call that should be made on the interface, rather than the interface
 itself, so you can't inspect or detach the COM pointer separately.
@@ -1172,16 +1173,17 @@ if (call)
 call.reset();
 
 // Ensures the call will not be made; releases the interface
-auto resource = call.release();
+call.release();
 
 // Return the address of the internal com interface for out parameter use
-// Note:  Also makes any outstanding calls and release the held interface
+// Note:  Also makes any outstanding calls and release the held interface.
 WindowsApiCall(&call);
 
 // Return the address of the internal com interface for in-out parameter use
+// Any interface held in the call is leaked.
 WindowsApiCall(call.addressof());
 
-// Swap resources between smart pointers
+// Swap resources
 call.swap(call2);
 ```
 
@@ -1236,7 +1238,7 @@ auto cleanup = wil::CoInitializeEx();
 
 Basic usage is covered in the sample below. Semantically, the usage
 matches
-[unique\_any](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers#wil::unique_any)
+[[unique\_any|RAII resource wrappers#wilunique_any]]
 almost identically. The only difference is that this class manages a
 call that should be made, rather than a resource, so there is nothing to
 `get()` from the smart pointer.
@@ -1255,9 +1257,9 @@ if (call)
 call.reset();
 
 // Ensures the call will not be made
-auto resource = call.release();
+call.release();
 
-// Swap resources between smart pointers
+// Swap resources
 call.swap(call2);
 ```
 
@@ -1267,8 +1269,7 @@ Global method contracts are common in some domains, so if those methods
 are exposed from a public or published header that is shared across
 multiple teams, you should add your type to Resource.h for inclusion in
 WIL. Use the same inclusion guard technique and naming pattern
-[described
-here](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers#Defining_a_new_unique_any_type).
+[[described here|RAII resource wrappers#Defining_a_new_unique_any_type]].
 
 Following are publicly defined types and helpers already covered by
 WIL's resource header. Search WIL's Resource.h for the call type you
@@ -1572,7 +1573,7 @@ auto lock = wil::RtlTryEnterCriticalSection(&rtlcs);
 ### Event handles (HANDLE)
 
 WIL defines a
-[`unique_any`](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers#wil::unique_any)
+[[unique\_any|RAII resource wrappers#wilunique_any]]
 specialization called `unique_event` that adds methods specific to the
 typical needs of dealing with events. There are three variants that can
 be chosen based upon the error handling style the calling code desires.
@@ -1668,7 +1669,7 @@ auto handle& = watcher.get_event();
 void SetEvent() const WI_NOEXCEPT { get()->m_event.SetEvent(); }
 ```
 
-The `make_event_watcher` routine and it's many varying flavors (multiple
+The `make_event_watcher` routine and its many varying flavors (multiple
 overloads, including `make_event_watcher_nothrow` and
 `make_event_watcher_failfast`) make it simple to construct an event
 watcher for local use:
@@ -1681,14 +1682,14 @@ auto watcher = wil::make_event_watcher(handle, []
 ```
 
 Note that the watcher object (and `unique_event_watcher` itself) is a
-specialized instance of the [unique\_any
-class](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers#wil::unique_any),
+specialized instance of the
+[[unique\_any class|RAII resource wrappers#wilunique_any]],
 allowing routines such as `reset()` to release the subscription.
 
 ### Mutex handles (HANDLE)
 
 WIL defines a
-[`unique_any`](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers#wil::unique_any)
+[[unique\_any|RAII resource wrappers#wilunique_any]]
 specialization called `unique_mutex` that adds methods specific to the
 typical needs of dealing with a mutex. There are three variants that can
 be chosen based upon the error handling style the calling code desires.
@@ -1728,7 +1729,7 @@ auto releaseOnExit = ReleaseMutex_scope_exit(handle);
 ### Semaphore handles (HANDLE)
 
 WIL defines a
-[`unique_any`](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers#wil::unique_any)
+[[unique\_any|RAII resource wrappers#wilunique_any]]
 specialization called `unique_semaphore` that adds methods specific to
 the typical needs of dealing with a semaphore. There are three variants
 that can be chosen based upon the error handling style the calling code
@@ -1781,8 +1782,8 @@ auto zero = wil::SecureZeroMemory_scope_exit(buffer, ARRAYSIZE(buffer));
 auto zero = wil::SecureZeroMemory_scope_exit(passwordString);
 ```
 
-Similarly, you can use some [`wistd::unique_ptr`<T>
-specializations](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers#Supporting_types)
+Similarly, you can use some
+[[wistd::unique\_ptr\<T\> specializations|RAII resource wrappers#Supporting_types]]
 to hold allocated objects that are securely zeroed, such as
 `unique_cotaskmem_secure_ptr`.
 

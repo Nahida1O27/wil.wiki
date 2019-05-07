@@ -1242,7 +1242,7 @@ means that any dev that disables the telemetry may unintentionally
 create a circular reference bug by silencing this callback.
 
 In this particular example, it would be better to clean up via
-`scope_exit`:
+[[scope_exit|RAII resource wrappers#wilscope_exit]]:
 
 ``` cpp
 // Clean up on failure, otherwise we leak (circular reference).

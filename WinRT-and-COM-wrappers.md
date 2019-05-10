@@ -171,29 +171,26 @@ All of the `query` and `copy` methods are `const`.
 <tr>
 <th>Direct</th>
 <th>Try</th>
-<th>Notes</th>
 </tr>
 <tr>
 <td><code>com_ptr_t&lt;U&gt; query&lt;U&gt;()</code><br>
     <code>com_ptr_t&lt;U&gt; copy&lt;U&gt;()</code><br>
-    see Note 1 below</td>
+    see Notes 1 and 2 below</td>
 <td><code>com_ptr_t&lt;U&gt; try_query&lt;U&gt;()</code><br>
-    <code>com_ptr_t&lt;U&gt; try_copy&lt;U&gt;()</code></td>
-<td>Result has the same error policy as the original wrapper.</td>
+    <code>com_ptr_t&lt;U&gt; try_copy&lt;U&gt;()</code><br>
+    see Note 2 below</td>
 </tr>
 <tr>
 <td><code>result query_to(U** p)</code><br>
     <code>result copy_to(U** p)</code></td>
 <td><code>bool try_query_to(U** p)</code><br>
     <code>bool try_copy_to(U** p)</code></td>
-<td></td>
 </tr>
 <tr>
 <td><code>result query_to(REFIID riid, void** ppv)</code><br>
     <code>result copy_to(REFIID riid, void** ppv)</code></td>
 <td><code>bool try_query_to(REFIID riid, void** ppv)</code><br>
     <code>bool try_copy_to(REFIID riid, void** ppv)</code></td>
-<td></td>
 </tr>
 <tr>
 <td>Reports failure according to the error policy.</td>
@@ -203,6 +200,7 @@ All of the `query` and `copy` methods are `const`.
 </table>
 
   - Note 1: `query` and `copy` cannot be used with return-code policy.
+  - Note 2: (`try_`)`query` and (`try_`)`copy` produce a `com_ptr_t` with the same error policy as the original wrapper.
 
 Typical usages for exception-based and fail-fast-based wrappers:
 

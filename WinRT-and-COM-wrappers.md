@@ -350,8 +350,8 @@ new code.
 
 ## Free functions with com\_ptr-like behavior
 
-  - `T* com_raw_ptr(anything)`  
-    Extracts the underlying raw pointer. `anything` can be a raw
+  - `T* com_raw_ptr(x)`  
+    Extracts the underlying raw pointer. `x` can be a raw
     pointer, a `com_ptr_t<T>`, a `WRL::ComPtr<T>`, or a C++/CX `T^` hat
     pointer. (For C++/CX hat pointers, the raw pointer is always
     `IInspectable*`.)
@@ -362,50 +362,50 @@ new code.
 <th>Try</th>
 </tr>
 <tr>
-<td><code>com_ptr&lt;U&gt; com_query&lt;U&gt;(anything)</code><br>
-    <code>com_ptr_failfast&lt;U&gt; com_query_failfast&lt;U&gt;(anything)</code><br>
+<td><code>com_ptr&lt;U&gt; com_query&lt;U&gt;(x)</code><br>
+    <code>com_ptr_failfast&lt;U&gt; com_query_failfast&lt;U&gt;(x)</code><br>
     (no nothrow version)</td>
-<td><code>com_ptr&lt;U&gt; try_com_query&lt;U&gt;(anything)</code><br>
-    <code>com_ptr_failfast&lt;U&gt; try_com_query_failfast&lt;U&gt;(anything)</code><br>
-    <code>com_ptr_nothrow&lt;U&gt; try_com_query_nothrow&lt;U&gt;(anything)</code></td>
+<td><code>com_ptr&lt;U&gt; try_com_query&lt;U&gt;(x)</code><br>
+    <code>com_ptr_failfast&lt;U&gt; try_com_query_failfast&lt;U&gt;(x)</code><br>
+    <code>com_ptr_nothrow&lt;U&gt; try_com_query_nothrow&lt;U&gt;(x)</code></td>
 </tr>
 <tr>
-<td><code>com_ptr&lt;U&gt; com_copy&lt;U&gt;(anything)</code><br>
-    <code>com_ptr_failfast&lt;U&gt; com_copy_failfast&lt;U&gt;(anything)</code><br>
+<td><code>com_ptr&lt;U&gt; com_copy&lt;U&gt;(x)</code><br>
+    <code>com_ptr_failfast&lt;U&gt; com_copy_failfast&lt;U&gt;(x)</code><br>
     (no nothrow version)</td>
-<td><code>com_ptr&lt;U&gt; try_com_copy&lt;U&gt;(anything)</code><br>
-    <code>com_ptr_failfast&lt;U&gt; try_com_copy_failfast&lt;U&gt;(anything)</code><br>
-    <code>com_ptr_nothrow&lt;U&gt; try_com_copy_nothrow&lt;U&gt;(anything)</code></td>
+<td><code>com_ptr&lt;U&gt; try_com_copy&lt;U&gt;(x)</code><br>
+    <code>com_ptr_failfast&lt;U&gt; try_com_copy_failfast&lt;U&gt;(x)</code><br>
+    <code>com_ptr_nothrow&lt;U&gt; try_com_copy_nothrow&lt;U&gt;(x)</code></td>
 </tr>
 <tr>
-<td><code>void com_query_to(anything, U** p)</code><br>
-    <code>void com_query_to_failfast(anything, U** p)</code><br>
-    <code>HRESULT com_query_to_nothrow(anything, U** p)</code></td>
-<td><code>bool try_com_query_to(anything, U** p)</code><br>
-    <code>bool try_com_query_to_failfast(anything, U** p)</code><br>
-    <code>bool try_com_query_to_nothrow(anything, U** p)</code></td>
+<td><code>void com_query_to(x, U** p)</code><br>
+    <code>void com_query_to_failfast(x, U** p)</code><br>
+    <code>HRESULT com_query_to_nothrow(x, U** p)</code></td>
+<td><code>bool try_com_query_to(x, U** p)</code><br>
+    <code>bool try_com_query_to_failfast(x, U** p)</code><br>
+    <code>bool try_com_query_to_nothrow(x, U** p)</code></td>
 </tr>
 <tr>
-<td><code>void com_copy_to(anything, U** p)</code><br>
-    <code>void com_copy_to_failfast(anything, U** p)</code><br>
-    <code>HRESULT com_copy_to_nothrow(anything, U** p)</code></td>
-<td><code>bool try_com_copy_to(anything, U** p)</code><br>
+<td><code>void com_copy_to(x, U** p)</code><br>
+    <code>void com_copy_to_failfast(x, U** p)</code><br>
+    <code>HRESULT com_copy_to_nothrow(x, U** p)</code></td>
+<td><code>bool try_com_copy_to(x, U** p)</code><br>
     (no fastfail version)<br>
     (no nothrow version)</td>
 </tr>
 <tr>
-<td><code>void com_query_to(anything, REFIID riid, void** ppv)</code><br>
-    <code>void com_query_to_failfast(anything, REFIID riid, void** ppv)</code><br>
-    <code>HRESULT com_query_to_nothrow(anything, REFIID riid, void** ppv)</code></td>
-<td><code>bool try_com_query_to(anything, REFIID riid, void** ppv)</code><br>
-    <code>bool try_com_query_to_failfast(anything, REFIID riid, void** ppv)</code><br>
-    <code>bool try_com_query_to_nothrow(anything, REFIID riid, void** ppv)</code></td>
+<td><code>void com_query_to(x, REFIID riid, void** ppv)</code><br>
+    <code>void com_query_to_failfast(x, REFIID riid, void** ppv)</code><br>
+    <code>HRESULT com_query_to_nothrow(x, REFIID riid, void** ppv)</code></td>
+<td><code>bool try_com_query_to(x, REFIID riid, void** ppv)</code><br>
+    <code>bool try_com_query_to_failfast(x, REFIID riid, void** ppv)</code><br>
+    <code>bool try_com_query_to_nothrow(x, REFIID riid, void** ppv)</code></td>
 </tr>
 <tr>
-<td><code>void com_copy_to(anything, REFIID riid, void** ppv)</code><br>
-    <code>void com_copy_to_failfast(anything, REFIID riid, void** ppv)</code><br>
-    <code>HRESULT com_copy_to_nothrow(anything, REFIID riid, void** ppv)</code></td>
-<td><code>bool try_com_copy_to(anything, REFIID riid, void** ppv)</code><br>
+<td><code>void com_copy_to(x, REFIID riid, void** ppv)</code><br>
+    <code>void com_copy_to_failfast(x, REFIID riid, void** ppv)</code><br>
+    <code>HRESULT com_copy_to_nothrow(x, REFIID riid, void** ppv)</code></td>
+<td><code>bool try_com_copy_to(x, REFIID riid, void** ppv)</code><br>
     (no fastfail version)<br>
     (no nothrow version)</p></td>
 </tr>
@@ -419,16 +419,16 @@ perform a COM operation on it.
 
 ## C++/CX helpers
 
-  - `Object^ wil::cx_object_from_abi(anything)`  
+  - `Object^ wil::cx_object_from_abi(x)`  
     Takes anything that `com_raw_ptr` accepts, converts it to
     `IInspectable*`, and then to `Object^`.
 
-  - `U^ wil::cx_safe_cast<U>(anything)`  
+  - `U^ wil::cx_safe_cast<U>(x)`  
     Takes anything that `com_raw_ptr` accepts, converts it to
     `IInspectable*`, and then to `Object^`, and then `safe_cast`s it to
     `U^`.
 
-  - `U^ wil::cx_dynamic_cast<U>(anything)`  
+  - `U^ wil::cx_dynamic_cast<U>(x)`  
     Takes anything that `com_raw_ptr` accepts, converts it to
     `IInspectable*`, and then to `Object^`, and then `dynamic_cast`s it
     to `U^`.

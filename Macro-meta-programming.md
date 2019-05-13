@@ -45,7 +45,7 @@ CheckValue(1); CheckValue(2); CheckValue(3);
 
 # WI\_MACRO\_DISPATCH
 
-The `WI_MACRO_DISPATCH` calls a macro whose name is computed by suffixing its first parameter with the number of additional parameters (up to 99). The computed macro is then expanded with the additional parameters as its parameters.
+The `WI_MACRO_DISPATCH` expands a macro whose name is computed by suffixing its first parameter with the number of additional parameters (up to 99). The computed macro is then expanded with the additional parameters as its parameters.
 
 Example:
 

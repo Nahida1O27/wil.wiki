@@ -1,5 +1,3 @@
-# Macro meta-programming
-
 [[WIL|Home]] provides some macros to assist with macro meta-programming.
 
 # WI\_FLATTEN

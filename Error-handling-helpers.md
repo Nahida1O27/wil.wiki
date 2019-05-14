@@ -1,4 +1,4 @@
-The **[WIL](https://github.com/Microsoft/wil/wiki/Home) error handling helpers** library provide a
+The **[WIL](https://github.com/Microsoft/wil/wiki/Home) error handling helpers** library provides a
 family of macros and functions that are designed to handle errors in C++
 and C++/CX. The goals are to:
 
@@ -13,7 +13,7 @@ and C++/CX. The goals are to:
 
 ## Usage
 
-The **[WIL](https://github.com/Microsoft/wil/wiki/Home) error handling helpers** library is usable
+The WIL error handling helpers library is usable
 by any user-mode C++ code-base through relative inclusion of
 [`result.h`](https://github.com/Microsoft/wil/tree/master/include/wil/result.h).
 
@@ -27,7 +27,7 @@ which is also included in `result.h`.
 
 ## Error handling techniques
 
-The **[WIL](https://github.com/Microsoft/wil/wiki/Home) error handling helpers** library supports
+WIL error handling helpers support
 four key error handling techniques: exceptions, return codes, fail-fast
 and logging (observe and ignore). The chosen technique depends upon
 several factors, but as a general rule, consider the following:
@@ -121,8 +121,7 @@ This example is equivalent to the previous purely exception-based
 example, but it replaces its return value with an out parameter and
 shifts its error contract to an HRESULT. It must never throw an
 exception so the same code as the previous sample is wrapped within an
-[exception
-guard](https://github.com/Microsoft/wil/wiki/Error-handling-helpers#Exception_Guards).
+[exception guard](#exception-guards).
 
 ``` cpp
 HRESULT ErrorCodeBasedFunction(IBarMaker* barMaker, _Out_ size_t* result) noexcept try
@@ -198,9 +197,7 @@ CATCH_THROW_NORMALIZED();
 
 Some functions should never allow an exception to escape from within. If
 these functions call into code or use libraries that throw they must use
-an [exception
-guard](https://github.com/Microsoft/wil/wiki/Error-handling-helpers#Exception_Guards) to
-prevent an exception from leaking.
+an [exception guard](#exception-guards) to prevent an exception from leaking.
 
 Ensure exceptions never escape the following:
 
@@ -551,7 +548,7 @@ CATCH_LOG()
 
 Note that you should not use `CATCH_LOG()` at function level for a
 destructor. See [catch with constructors and
-destructors](https://github.com/Microsoft/wil/wiki/Error-handling-helpers#Function-level_try.2Fcatch_with_constructors_and_destructors).
+destructors](#function-level-trycatch-with-constructors-and-destructors).
 
 #### Instrumenting older code
 
@@ -589,11 +586,9 @@ or `LOG_XXXX`). Unless otherwise mentioned, each pattern can be used
 with every error handling technique (the examples below focus mainly on
 exception-based macros for simplicity).
 
-Likewise, nearly every macro also has a ["message"
-variant](https://github.com/Microsoft/wil/wiki/Error-handling-helpers#Using_custom_messages)
-(`XXXX_MSG`). Every early-return macro (`RETURN_`) has an ["expected
-error"
-variant](https://github.com/Microsoft/wil/wiki/Error-handling-helpers#Dealing_with_expected_errors)
+Likewise, nearly every macro also has a ["message" variant](#using-custom-messages)
+(`XXXX_MSG`). Every early-return macro (`RETURN_`) has an ["expected error"
+variant](#dealing-with-expected-errors)
 as well (`XXXX_EXPECTED`).
 
 #### Unconditionally report a failure
@@ -608,7 +603,7 @@ being employed - throwing an exception, returning from the calling
 function, etc. Note that these macros should not be given a success
 code; on success they will fail-fast (except for RETURN\_HR which is
 [used as a pass-through, though this is
-discouraged](https://github.com/Microsoft/wil/wiki/Error-handling-helpers#Avoid_using_return_macros_to_return_success)).
+discouraged](#avoid-using-return-macros-to-return-success)).
 
 ``` cpp
 if (!::ControlService(m_serviceHandle.get(), SERVICE_CONTROL_STOP, &status) &&
@@ -938,10 +933,8 @@ generally programming errors).
 Exception guards (other than noexcept or explicit fail fast) are not
 generally recommended for constructors or destructors. Dealing with
 half-constructed objects or half-destroyed objects can cause errors and
-can usually be avoided. Function-level-try should also be avoided in
-such cases (see
-[here](https://osgwiki.com/wiki/WIL_Error_Handling_Helpers#Function-level_try.2Fcatch_with_constructors_and_destructors)
-for details).
+can usually be avoided. [Function-level-try should also be avoided in
+constructors and destructors.](#function-level-trycatch-with-constructors-and-destructors)
 
 ### Guard macros and helpers
 

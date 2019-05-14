@@ -442,6 +442,14 @@ class unique_any_t : public storage_t;
 
 <!-- end list -->
 
+  - `pointer_storage* put()`  
+    Closes the object that is currently being managed and returns a
+    pointer to the internal pointer storage. (The pointer access policy
+    must be *all*.) To obtain a pointer to the internal pointer storage
+    without closing the current object, use the `addressof` method.
+
+<!-- end list -->
+
   - `pointer_storage* addressof()` (inherited)  
     Returns a pointer to the internal pointer storage. (The pointer
     access policy must be *all*.)

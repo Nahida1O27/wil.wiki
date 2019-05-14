@@ -120,8 +120,9 @@ RETURN_IF_FAILED(GetProfileSid(hlsa.get(), username, &sidString)))
 
 Key differences from std::unique\_ptr are:
 
-  - Exposes the '&' operator for output parameter use (calling this
-    frees any previously-held resource owned by the smart pointer)
+  - Exposes the '&' operator or put() member method for output
+    parameter use (calling this frees any previously-held
+    resource owned by the smart pointer)
   - Supports non-pointer resource types (DWORD tokens, etc.)
   - Supports non-null invalid values (INVALID\_HANDLE\_VALUE)
 
@@ -159,6 +160,9 @@ auto resource = ptr.release();
 // Return the address of the internal resource for out parameter use
 // Note:  Also frees any currently-held resource
 WindowsApiCall(&ptr);
+
+// Same as previous
+WindowsApiCall(ptr.put());
 
 // Return the address of the internal resource for in-out parameter use
 WindowsApiCall(ptr.addressof());
@@ -581,6 +585,7 @@ operations to throw a memory exhaustion exception:
 wil::shared_handle ptr(handle);
 ptr.reset(handle);
 WindowsApiCall(&ptr);
+WindowsApiCall(ptr.put());
 WindowsApiCall(ptr.addressof());
 ```
 
@@ -797,6 +802,9 @@ WindowsApiCall(&ptr, ptr.size_address());
 
 // Note:  Template specialization is required on size_address when it's not size_t.
 WindowsApiCall(&ptr, ptr.size_address<DWORD>());
+
+// Same as two previous
+WindowsApiCall(ptr.put(), ptr.size_address<DWORD>());
 
 // Swap resources between smart pointers
 ptr.swap(ptr2);
@@ -1103,6 +1111,9 @@ auto resource = registration.release();
 // Note:  Also frees any currently held token; requires previous associate call.
 WindowsApiCall(&resource);
 
+// Same as previous
+WindowsApiCall(resource.put());
+
 // Return the address of the internal token for in-out parameter use
 // Note: Requires previous associate call.
 WindowsApiCall(ptr.addressof());
@@ -1178,6 +1189,9 @@ call.release();
 // Return the address of the internal com interface for out parameter use
 // Note:  Also makes any outstanding calls and release the held interface.
 WindowsApiCall(&call);
+
+// Same as previous
+WindowsApiCall(call.put());
 
 // Return the address of the internal com interface for in-out parameter use
 // Any interface held in the call is leaked.

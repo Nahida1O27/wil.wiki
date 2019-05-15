@@ -12,7 +12,7 @@ The time helpers require that `<time.h>` be included before including `wil/winrt
 
 ## SecondsToStartOf1970
 
-```C++
+```cpp
 long long const SecondsToStartOf1970 = 0x2b6109100;
 ```
 
@@ -20,7 +20,7 @@ The number of seconds from the Windows Runtime epoch to January 1, 1970. The Win
 
 ## HundredNanoSecondsInSecond
 
-```C++
+```cpp
 long long const HundredNanoSecondsInSecond = 10000000LL;
 ```
 
@@ -28,15 +28,18 @@ The number of Windows Runtime time units per second. One Windows Runtime time un
 
 ## DateTime\_to\_time\_t
 
-```C++
+```cpp
 __time64_t DateTime_to_time_t(DateTime dateTime);
 ```
 
 Converts a Windows Runtime `DateTime` to a 64-bit C runtime (Unix-style) time value. The 64-bit C runtime time format has a larger range than the Windows Runtime `DateTime` format, but cannot represent fractional seconds. Fractional seconds are discarded in the conversion.
 
+The C++/WinRT equivalent is
+[`winrt::clock::to_time_t()`](https://docs.microsoft.com/en-us/uwp/cpp-ref-for-winrt/clock#clockto_time_t-function).
+
 ## time_t\_to\_DateTime
 
-```C++
+```cpp
 DateTime time_t_to_DateTime(__time64_t timeT);
 ```
 
@@ -44,11 +47,14 @@ Converts a 64-bit C runtime (Unix-style) time value to a Windows Runtime `DateTi
 
 The result is undefined if the 64-bit C runtime time value represents a point in time that cannot be represented by a `DateTime` (approximate range 27,400 B.C.E to 29,000 C.E.).
 
+The C++/WinRT equivalent is
+[`winrt::clock::from_time_t()`](https://docs.microsoft.com/en-us/uwp/cpp-ref-for-winrt/clock#clockfrom_time_t-function).
+
 # Windows Runtime strings
 
 ## HasEmbeddedNull
 
-```C++
+```cpp
 bool HasEmbeddedNull(_In_opt_ HSTRING value);
 ```
 
@@ -60,7 +66,7 @@ The `TwoPhaseHStringConstructor` is a helper class for constructing `HSTRING` ob
 
 ### Usage
 
-```C++
+```cpp
 // Preallocate space for a string of a specific length.
 // The length does not include the null terminator.
 auto stringConstructor = wil::TwoPhaseHStringConstructor::Preallocate(length);
@@ -153,7 +159,7 @@ comparator for `Microsoft::WRL::HString` and
 
 Examples:
 
-```C++
+```cpp
 std::map<Microsoft::WRL::HString, int, wil::hstring_less> map;
 
 Microsoft::WRL::HString str = ...;
@@ -182,7 +188,7 @@ to iterate over Windows Runtime collections.
 
 Examples:
 
-```C++
+```cpp
 // assume collection is IVector<T>*, IVectorView<T>*, or IIterable<T>*
 
 for (auto const& element : wil::get_range(collection) ...
@@ -208,7 +214,7 @@ then the value will be `S_OK`.
   The iterators produced by `get_range_nothrow` support
   range-based for loops, but nothing else.
 
-```C++
+```cpp
 extern Microsoft::WRL::ComPtr<IVector<T>> GetCollection();
 
 // WRONG! The smart pointer returned by GetCollection() is temporary
@@ -242,9 +248,18 @@ These functions permit basic operations with Windows Runtime
 asynchronous operations,
 but they have been superseded by
 [C++/WinRT](https://docs.microsoft.com/en-us/windows/uwp/cpp-and-winrt-apis/).
-Prefer to use C++/WinRT and `co_await` to consume asynchronous operations.
+
+For all the asynchronous operation helpers,
+the `operation` can be
+
+* An "action", which has no result: `IAsyncAction*` or `IAsyncActionWithProgress<TProgress>*`
+* An "operation": `IAsyncOperation<TResult>*` or `IAsyncOperationWithProgress<TResult, TProgress>*`
 
 ## Running code when an asynchronous operation completes
+
+These functions have been superseded by
+[C++/WinRT](https://docs.microsoft.com/en-us/windows/uwp/cpp-and-winrt-apis/).
+Prefer to use C++/WinRT and `co_await` to consume asynchronous operations.
 
 | Function                     | Error model            |
 |------------------------------|------------------------|
@@ -254,7 +269,7 @@ Prefer to use C++/WinRT and `co_await` to consume asynchronous operations.
 
 The general shape of the `run_when_complete` family of functions is
 
-```C++
+```cpp
 template<typename TAgility>
 run_when_complete(operation, functor)
 ```
@@ -263,33 +278,21 @@ The `TAgility` can be explicitly specified as `Microsoft::WRL::FtmBase`
 to specify that the functor can be called on any thread.
 By default, the functor will be called back in the same apartment.
 
-The `operation` can be one of the following types:
-
-* `IAsyncAction*`
-* `IAsyncActionWithProgress<TProgress>*`
-* `IAsyncOperation<TResult>*`
-* `IAsyncOperationWithProgress<TResult, TProgress>*`
-
 The functor's `operator()` can take one of the following forms:
 
-* `IAsyncAction*` and `IAsyncActionWithProgress<TProgress>*`
+* For an action:
   - `HRESULT func(HRESULT hr);`
   - `void func(HRESULT hr);`
-* `IAsyncOperation<TResult>*` and `IAsyncOperationWithProgress<TResult, TProgress>*`
-  where `TResult` is an interface type
+* For an operation whose result is an interface type
   - `HRESULT func(HRESULT hr, TResult* result);`
   - `void func(HRESULT hr, TResult* result);`
-* `IAsyncOperation<TResult>*` and `IAsyncOperationWithProgress<TResult, TProgress>*`
-  where `TResult` is a value type
+* For an operation whose result is a value type
   - `HRESULT func(HRESULT hr, TResult result);`
   - `void func(HRESULT hr, TResult result);`
 
 The `hr` reports whether the asynchronous operation completed successfully.
 
-The `result` (for `IAsyncOperation` and `IAsyncOperationWithProgress`)
-is the result of the asynchronous operation.
-If the result is an interface type, then `result` is an interface pointer.
-If the result is a value type, then `result` is the value.
+The `result` is the result of the asynchronous operation.
 If the asynchronous operation failed, then `result` is meaningless.
 
 If the functor returns an `HRESULT`, then that `HRESULT` is the return value
@@ -304,12 +307,12 @@ cannot be scheduled.
 The `run_when_complete_nothrow` function returns an `HRESULT` specifying
 whether the continuation was successfully scheduled.
 
-```C++
+```cpp
 template<typename TAgility = IUnknown, typename TFunc>
 void run_when_complete(IAsyncAction* operation, TFunc&& func);
 
 template<typename TAgility = IUnknown, typename TProgress, typename TFunc>
-void run_when_complete(IAsyncActionWithProgress<TResult>* operation, TFunc&& func);
+void run_when_complete(IAsyncActionWithProgress<TProgress>* operation, TFunc&& func);
 
 template<typename TAgility = IUnknown, typename TResult, typename TFunc>
 void run_when_complete(IAsyncOperation<TResult>* operation, TFunc&& func);
@@ -321,7 +324,7 @@ template<typename TAgility = IUnknown, typename TFunc>
 HRESULT run_when_complete_nothrow(IAsyncAction* operation, TFunc&& func) noexcept;
 
 template<typename TAgility = IUnknown, typename TProgress, typename TFunc>
-HRESULT run_when_complete_nothrow(IAsyncActionWithProgress<TResult>* operation, TFunc&& func) noexcept;
+HRESULT run_when_complete_nothrow(IAsyncActionWithProgress<TProgress>* operation, TFunc&& func) noexcept;
 
 template<typename TAgility = IUnknown, typename TResult, typename TFunc>
 HRESULT run_when_complete_nothrow(IAsyncOperation<TResult>* operation, TFunc&& func) noexcept;
@@ -330,13 +333,210 @@ template<typename TAgility = IUnknown, typename TResult, typename TProgress, typ
 HRESULT run_when_complete_nothrow(IAsyncOperationWithProgress<TResult, TProgress>* operation, TFunc&& func) noexcept;
 ```
 
+Examples:
+
+```cpp
+Microsoft::WRL::ComPtr<IAsyncOperation<StorageFile>> fileOperation = ...;
+
+run_when_complete(fileOperation.Get(), [](HRESULT result, IStorageFile* file) -> void
+{
+   THROW_IF_FAILED(result);
+   DoSomethingWith(file);
+});
+
+run_when_complete<FtmBase>(fileOperation.Get(), [](HRESULT result, IStorageFile* file) -> void
+{
+   THROW_IF_FAILED(result);
+   DoSomethingWith(file);
+});
+```
+Note that the lambda must not capture by reference because its execution is delayed.
+
 ## Waiting for an asynchronous operation to complete
 
 These functions have been superseded by
 [C++/WinRT](https://docs.microsoft.com/en-us/windows/uwp/cpp-and-winrt-apis/).
 Prefer to use C++/WinRT and `get()` to consume asynchronous operations synchronously.
 
-TODO
+| Function                                 | Error model            |
+|------------------------------------------|------------------------|
+| `wait_for_completion`                    | Exceptions             |
+| `wait_for_completion_nothrow`            | Error codes            |
+|                                          | (no fail fast version) |
+| `wait_for_completion_or_timeout_nothrow` | Error codes            |
+| `call_and_wait_for_completion`           | Exceptions             |
+
+These functions wait for an asynchronous operation to complete or be canceled.
+Use them to wait synchronously from background threads.
+Do not use them from UI threads or STA threads as reentrancy will result.
+
+The general shape of the `wait_for_completion` family of functions is
+
+```cpp
+HRESULT hr = wait_for_completion_nothrow(operation, &result);
+auto result = wait_for_completion(operation);
+```
+
+If the `operation` is an action, then `wait_for_completion_nothrow`
+has no `result` parameter, and `wait_for_completion` returns `void`.
+
+An optional final parameter of type `COWAIT_FLAGS`
+can be provided to customize how the thread waits
+for the operation to complete.
+The default is `COWAIT_DISPATCH_CALLS`.
+
+If the function is unable to wait for the operation,
+or if the operation does not complete successfully,
+the error code is thrown (`wait_for_completion`)
+or returned (`wait_for_completion_nothrow`).
+No value is placed into `result`.
+
+```cpp
+void wait_for_completion(IAsyncAction* operation,
+                         COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS);
+
+void wait_for_completion(IAsyncActionWithProgress<TProgress>* operation,
+                         COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS);
+
+details::MapToSmartType<TResult>
+     wait_for_completion(IAsyncOperation<TResult>* operation,
+                         COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS);
+
+details::MapToSmartType<TResult>
+     wait_for_completion(IAsyncOperationWithProgress<TResult, TProgress>* operation,
+                            COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS);
+
+HRESULT wait_for_completion_nothrow(IAsyncAction* operation,
+                                    COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS) noexcept;
+
+HRESULT wait_for_completion_nothrow(IAsyncActionWithProgress<TProgress>* operation,
+                                    COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS) noexcept;
+
+HRESULT wait_for_completion_nothrow(IAsyncOperation<TResult>* operation,
+                            details::MapAsyncOpResultType<TResult>::type* result,
+                            COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS) noexcept;
+
+HRESULT wait_for_completion_nothrow(IAsyncOperationWithProgress<TResult, TProgress>* operation,
+                            details::MapAsyncOpResultType<TResult>::type* result,
+                            COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS) noexcept;
+```
+
+`details::MapToSmartType<TResult>` depends on the nature of `TResult`:
+
+* If `TResult` is `HSTRING`, then `details::MapToSmartType<TResult>`
+  is `Microsoft::WRL::Wrappers::HString`, with an additional method
+  `ReleaseAndGetAddressOf`.
+* If `TResult` is an interface type, then `details::MapToSmartType<TResult>` is
+  `Microsoft::WRL::ComPtr<TResult>`.
+* If `TResult` is a value type, then `details::MapToSmartType<TResult>` is
+  a custom type which behaves similarly to `Microsoft::WRL::ComPtr`.
+    - `operator TResult() const` (conversion operator)  
+      returns the wrapped value.
+    - `TResult Get() const`  
+      returns the wrapped value.
+    - `TResult&& Get()`  
+      returns the wrapped value as an rvalue reference.
+    - `HRESULT CopyTo(TResult* result) const`  
+      copies the wrapped value, always returns `S_OK`.
+    - `TResult* GetAddressOf()`  
+      returns the address of the wrapped value.
+    - `TResult* ReleaseAndGetAddressOf()`  
+      returns the address of the wrapped value.
+    - `TResult* operator&()`  
+      returns the address of the wrapped value.
+
+`details::MapAsyncOpResultType<TResult>::type` also depends on the nature of `TResult`:
+
+* If `TResult` is an interface type, then
+  `details::MapAsyncOpResultType<TResult>::type` is
+  `TResult*`.
+* Otherwise,
+  `details::MapAsyncOpResultType<TResult>::type` is
+  `TResult`.
+
+Waiting for completion with a timeout is done with the
+`wait_for_completion_or_timeout_nothrow` function:
+
+```cpp
+HRESULT hr = wait_for_completion_or_timeout_nothrow(operation, &result, timeout, &timedOut);
+```
+
+Again the `result` is omitted if the `operation` is an action.
+
+The timeout is expressed in milliseconds.
+If the operation fails to complete before the timeout elapses,
+the `wait_for_completion_or_timeout_nothrow` function
+returns `S_OK` and sets `timedOut` to `true`.
+In all other cases, `timedOut` is `false`.
+
+Aside from the timeout,
+the function behaves the same as `wait_for_completion_nothrow`.
+
+```cpp
+HRESULT wait_for_completion_or_timeout_nothrow(
+    IAsyncAction* operation,
+    DWORD timeout,
+    bool* timedOut,
+    flags = COWAIT_DISPATCH_CALLS) noexcept;
+
+HRESULT wait_for_completion_or_timeout_nothrow(
+    IAsyncActionWithProgress<TProgress>* operation,
+    DWORD timeout,
+    bool* timedOut,
+    flags = COWAIT_DISPATCH_CALLS) noexcept;
+
+HRESULT wait_for_completion_or_timeout_nothrow(
+    IAsyncOperation<TResult>* operation,
+    details::MapAsyncOpResultType<TResult>::type* result,
+    DWORD timeout,
+    bool* timedOut,
+    flags = COWAIT_DISPATCH_CALLS) noexcept;
+
+HRESULT wait_for_completion_or_timeout_nothrow(
+    IAsyncOperationWithProgress<TResult, TProgress>* operation,
+    details::MapAsyncOpResultType<TResult>::type* result,
+    DWORD timeout,
+    bool* timedOut,
+    flags = COWAIT_DISPATCH_CALLS) noexcept;
+```
+
+The `call_and_wait_for_completion` variant
+uses the following pattern:
+
+```cpp
+auto result = call_and_wait_for_completion(object, &Object::Method, args...);
+```
+
+It invokes the method on the object with the `args...`,
+and then performs a `wait_for_completion` on the operation.
+
+```cpp
+template<typename I, typename ...P, typename ...Args>
+auto call_and_wait_for_completion(I* object, HRESULT(STDMETHODCALLTYPE I::*func)(P...), Args&&... args);
+```
+
+Examples:
+
+```cpp
+IAsyncAction* action = ...;
+IAsyncOperation<int> intOperation = ...;
+IAsyncOperation<IInspectable> inspectableOperation = ...;
+
+// Waits for the action to complete, or throws if the action fails.
+wait_for_completion(action);
+
+// Waits for the operation to complete and returns the result.
+auto intResult = wait_for_completion(intOperation).Get();
+
+auto result = wait_for_completion(inspectableOperation);
+IInspectable* inspectable = result.Get(); // lifetime controlled by "result"
+
+// Call an asynchronous method and wait for the result.
+Microsoft::WRL::ComPtr<ILauncherStatics> launcherStatics = ...;
+auto result = call_and_wait_for_completion(
+                launcherStatics.Get(), &ILauncherStatics::LaunchUriAsync, uri.Get());
+bool succeeded = result.Get();
+```
 
 ## Creating asynchronous operations
 

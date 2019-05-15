@@ -73,9 +73,11 @@ auto stringConstructor = wil::TwoPhaseHStringConstructor::Preallocate(length);
 RETURN_IF_NULL_ALLOC(stringConstructor.Get());
 
 // Fill the buffer with exactly length characters.
-RETURN_IF_FAILED(stream->Read(stringConstructor.Get(), stringConstructor.ByteSize(), &bytesRead));
+RETURN_IF_FAILED(stream->Read(stringConstructor.Get(),
+                              stringConstructor.ByteSize(), &bytesRead));
 
-// Validate stream contents: Sizes must match, preallocated null terminator must still be present.
+// Validate stream contents: Sizes must match, and
+// preallocated null terminator must still be present.
 RETURN_IF_FAILED(stringConstructor.Validate(bytesRead));
 
 Microsoft::WRL::Wrappers::HString string;
@@ -318,19 +320,22 @@ template<typename TAgility = IUnknown, typename TResult, typename TFunc>
 void run_when_complete(IAsyncOperation<TResult>* operation, TFunc&& func);
 
 template<typename TAgility = IUnknown, typename TResult, typename TProgress, typename TFunc>
-void run_when_complete(IAsyncOperationWithProgress<TResult, TProgress>* operation, TFunc&& func);
+void run_when_complete(IAsyncOperationWithProgress<TResult, TProgress>* operation,
+                       TFunc&& func);
 
 template<typename TAgility = IUnknown, typename TFunc>
 HRESULT run_when_complete_nothrow(IAsyncAction* operation, TFunc&& func) noexcept;
 
 template<typename TAgility = IUnknown, typename TProgress, typename TFunc>
-HRESULT run_when_complete_nothrow(IAsyncActionWithProgress<TProgress>* operation, TFunc&& func) noexcept;
+HRESULT run_when_complete_nothrow(IAsyncActionWithProgress<TProgress>* operation,
+                                  TFunc&& func) noexcept;
 
 template<typename TAgility = IUnknown, typename TResult, typename TFunc>
 HRESULT run_when_complete_nothrow(IAsyncOperation<TResult>* operation, TFunc&& func) noexcept;
 
 template<typename TAgility = IUnknown, typename TResult, typename TProgress, typename TFunc>
-HRESULT run_when_complete_nothrow(IAsyncOperationWithProgress<TResult, TProgress>* operation, TFunc&& func) noexcept;
+HRESULT run_when_complete_nothrow(IAsyncOperationWithProgress<TResult, TProgress>* operation,
+                                  TFunc&& func) noexcept;
 ```
 
 Examples:
@@ -343,13 +348,13 @@ void CopyToParentFolderFireAndForget(IStorageFile* file)
 
     // Must extend lifetime of "file" into the lambda.
     run_when_complete(fileOperation.Get(),
-      [file = wil::com_ptr<IStorageFile>(file)](HRESULT result, IStorageFolder* folder) -> void
+      [file = wil::com_ptr<IStorageFile>(file)](HRESULT result, IStorageFolder* folder)
     {
         THROW_IF_FAILED(result);
         Microsoft::WRL::ComPtr<IAsyncOperation<StorageFolder>> copyOperation;
         THROW_IF_FAILED(file->CopyAsync(folder, &copyOperation));
         run_when_complete(copyOperation.Get(),
-          [](HRESULT result, IStorageFile* /* copiedFile */) -> void
+          [](HRESULT result, IStorageFile* /* copiedFile */)
         {
             THROW_IF_FAILED(result);
         });
@@ -357,7 +362,7 @@ void CopyToParentFolderFireAndForget(IStorageFile* file)
 }
 
 // To permit the continuation to run in any thread, use FtmBase.
-run_when_complete<FtmBase>(fileOperation.Get(), [](HRESULT result, IStorageFile* file) -> void
+run_when_complete<FtmBase>(fileOperation.Get(), [](HRESULT result, IStorageFile* file)
 {
    THROW_IF_FAILED(result);
    DoSomethingWith(file);
@@ -426,26 +431,30 @@ void wait_for_completion(IAsyncActionWithProgress<TProgress>* operation,
                          COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS);
 
 details::MapToSmartType<TResult>
-     wait_for_completion(IAsyncOperation<TResult>* operation,
-                         COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS);
+    wait_for_completion(IAsyncOperation<TResult>* operation,
+                        COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS);
 
 details::MapToSmartType<TResult>
-     wait_for_completion(IAsyncOperationWithProgress<TResult, TProgress>* operation,
-                            COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS);
+    wait_for_completion(IAsyncOperationWithProgress<TResult, TProgress>* operation,
+                        COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS);
 
-HRESULT wait_for_completion_nothrow(IAsyncAction* operation,
-                                    COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS) noexcept;
+HRESULT wait_for_completion_nothrow(
+    IAsyncAction* operation,
+    COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS) noexcept;
 
-HRESULT wait_for_completion_nothrow(IAsyncActionWithProgress<TProgress>* operation,
-                                    COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS) noexcept;
+HRESULT wait_for_completion_nothrow(
+    IAsyncActionWithProgress<TProgress>* operation,
+    COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS) noexcept;
 
-HRESULT wait_for_completion_nothrow(IAsyncOperation<TResult>* operation,
-                            details::MapAsyncOpResultType<TResult>::type* result,
-                            COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS) noexcept;
+HRESULT wait_for_completion_nothrow(
+    IAsyncOperation<TResult>* operation,
+    details::MapAsyncOpResultType<TResult>::type* result,
+    COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS) noexcept;
 
-HRESULT wait_for_completion_nothrow(IAsyncOperationWithProgress<TResult, TProgress>* operation,
-                            details::MapAsyncOpResultType<TResult>::type* result,
-                            COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS) noexcept;
+HRESULT wait_for_completion_nothrow(
+    IAsyncOperationWithProgress<TResult, TProgress>* operation,
+    details::MapAsyncOpResultType<TResult>::type* result,
+    COWAIT_FLAGS flags = COWAIT_DISPATCH_CALLS) noexcept;
 ```
 
 `details::MapToSmartType<TResult>` depends on the nature of `TResult`:
@@ -539,7 +548,8 @@ and then performs a `wait_for_completion` on the operation.
 
 ```cpp
 template<typename I, typename ...P, typename ...Args>
-auto call_and_wait_for_completion(I* object, HRESULT(STDMETHODCALLTYPE I::*func)(P...), Args&&... args);
+auto call_and_wait_for_completion(I* object, HRESULT(STDMETHODCALLTYPE I::*func)(P...),
+                                  Args&&... args);
 ```
 
 Examples:
@@ -605,10 +615,12 @@ They are primarily intended for testing and mocking purposes.
 
 ```cpp
 void make_synchronous_async_action(IAsyncAction** result);
-void make_synchronous_async_operation(IAsyncOperation<TResult>** result, const TResult& value);
+void make_synchronous_async_operation(IAsyncOperation<TResult>** result,
+                                      const TResult& value);
 
 HRESULT make_synchronous_async_action_nothrow(IAsyncAction** result);
-HRESULT make_synchronous_async_operation_nothrow(IAsyncOperation<TResult>** result, const TResult& value);
+HRESULT make_synchronous_async_operation_nothrow(IAsyncOperation<TResult>** result,
+                                                 const TResult& value);
 ```
 
 The `make_synchronous_async_action` and
@@ -662,7 +674,8 @@ wil::unique_hstring resource = ...;
 wil::unique_hstring userName = ...;
 wil::unique_hstring password = ...;
 wil::com_ptr<IPasswordCredential> credential;
-THROW_IF_FAILED(factory->CreatePasswordCredential(resource.get(), userName.get(), password.get(), &credential));
+THROW_IF_FAILED(factory->CreatePasswordCredential(
+    resource.get(), userName.get(), password.get(), &credential));
 ```
 
 Preferred C++/WinRT alternative:

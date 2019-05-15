@@ -256,3 +256,8 @@ used. If a component is deprecated, it will be marked clearly with
 "deprecated" comments. There is a system of ifdefs to identify
 deprecated features (and when they were deprecated) and enable clients
 to opt into only using the non-deprecated parts of WIL.
+
+## NuGet package
+
+The Windows Implementation Library is available on NuGet.org
+under the package name [Microsoft.Windows.ImplementationLibrary](https://www.nuget.org/packages/Microsoft.Windows.ImplementationLibrary/).

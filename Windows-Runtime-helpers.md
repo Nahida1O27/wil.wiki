@@ -336,21 +336,48 @@ HRESULT run_when_complete_nothrow(IAsyncOperationWithProgress<TResult, TProgress
 Examples:
 
 ```cpp
-Microsoft::WRL::ComPtr<IAsyncOperation<StorageFile>> fileOperation = ...;
-
-run_when_complete(fileOperation.Get(), [](HRESULT result, IStorageFile* file) -> void
+void CopyToParentFolderFireAndForget(IStorageFile* file)
 {
-   THROW_IF_FAILED(result);
-   DoSomethingWith(file);
-});
+    Microsoft::WRL::ComPtr<IAsyncOperation<StorageFolder>> fileOperation;
+    THROW_iF_FAILED(file->GetParentAsync(&fileOperation));
 
+    // Must extend lifetime of "file" into the lambda.
+    run_when_complete(fileOperation.Get(),
+      [file = wil::com_ptr<IStorageFile>(file)](HRESULT result, IStorageFolder* folder) -> void
+    {
+        THROW_IF_FAILED(result);
+        Microsoft::WRL::ComPtr<IAsyncOperation<StorageFolder>> copyOperation;
+        THROW_IF_FAILED(file->CopyAsync(folder, &copyOperation));
+        run_when_complete(copyOperation.Get(),
+          [](HRESULT result, IStorageFile* /* copiedFile */) -> void
+        {
+            THROW_IF_FAILED(result);
+        });
+    });
+}
+
+// To permit the continuation to run in any thread, use FtmBase.
 run_when_complete<FtmBase>(fileOperation.Get(), [](HRESULT result, IStorageFile* file) -> void
 {
    THROW_IF_FAILED(result);
    DoSomethingWith(file);
 });
 ```
-Note that the lambda must not capture by reference because its execution is delayed.
+
+Note that the lambda must extend the lifetimes of any objects it needs,
+because its execution is deferred until the completion of the asynchronous operation.
+In particular, it must not capture by reference.
+
+Preferred C++/WinRT alternative:
+
+```cpp
+// "file" parameter is non-const because we use it in the continuation.
+winrt::fire_and_forget CopyToParentFolder(StorageFile file)
+{
+    auto folder = co_await file.GetParentAsync();
+    co_await file.CopyAsync(folder);
+}
+```
 
 ## Waiting for an asynchronous operation to complete
 
@@ -538,17 +565,156 @@ auto result = call_and_wait_for_completion(
 bool succeeded = result.Get();
 ```
 
-## Creating asynchronous operations
+Preferred C++/WinRT alternative:
+
+```cpp
+IAsyncAction action = ...;
+IAsyncOperation<int32_t> intOperation = ...;
+IAsyncOperation<IInspectable> inspectableOperation = ...;
+
+// Waits for the action to complete, or throws if the action fails.
+action.get();
+
+// Waits for the operation to complete and returns the result.
+auto intResult = intOperation.get();
+
+IInspectable inspectable = inspectableOperation.get();
+
+// Call an asynchronous method and wait for the result.
+bool succeeded = winrt::Windows::System::Launcher::LaunchUriAsync(uri).get();
+```
+
+## Creating already-completed asynchronous operations
 
 These functions have been superseded by
 [C++/WinRT](https://docs.microsoft.com/en-us/windows/uwp/cpp-and-winrt-apis/).
 Prefer to use C++/WinRT and `co_return` to produce asynchronous operations.
 
-TODO: `make_synchronous_async_operation` and friends.
+The `make_synchronous_async_...` functions
+create asynchronous operations which have already completed
+with a particular result.
+They are primarily intended for testing and mocking purposes.
+
+| Function                                   | Error model            |
+|--------------------------------------------|------------------------|
+| `make_synchronous_async_action`            | Exceptions             |
+| `make_synchronous_async_operation`         | Exceptions             |
+| `make_synchronous_async_action_nothrow`    | Error codes            |
+| `make_synchronous_async_operation_nothrow` | Error codes            |
+|                                            | (no fail fast version) |
+
+```cpp
+void make_synchronous_async_action(IAsyncAction** result);
+void make_synchronous_async_operation(IAsyncOperation<TResult>** result, const TResult& value);
+
+HRESULT make_synchronous_async_action_nothrow(IAsyncAction** result);
+HRESULT make_synchronous_async_operation_nothrow(IAsyncOperation<TResult>** result, const TResult& value);
+```
+
+The `make_synchronous_async_action` and
+`make_synchronous_async_action_nothrow` functions create
+an already-completed `IAsyncAction`.
+
+The `make_synchronous_async_operation` and
+`make_synchronous_async_operation_nothrow` functions create
+an already-completed `IAsyncOperation<TResult>`,
+with the specified value as the completion result.
 
 # Windows Runtime object construction
 
-TODO: GetActivationFactory, ActivateInstance,
+These functions have been superseded by
+[C++/WinRT](https://docs.microsoft.com/en-us/windows/uwp/cpp-and-winrt-apis/).
+Prefer to use C++/WinRT to access static methods
+and construct objects.
+
+## GetActivationFactory
+
+```cpp
+template<typename TInterface>
+com_ptr<TInterface> GetActivationFactory(PCWSTR runtimeClass);
+```
+
+The `GetActivationFactory` function gets the activation factory
+for the named Windows Runtime class.
+
+The `TInterface` is the desired factory interface,
+usually a `ISomethingStatics` interface.
+
+If the factory could not be obtained,
+or the factory does not support the specified interface,
+then an exception is thrown.
+
+Example:
+
+```cpp
+// Invoking a static method.
+using namespace ABI::Windows::Security::Cryptography;
+auto statics = wil::GetActivationFactory<ICryptographicBufferStatics>(
+    RuntimeClass_Windows_Security_Cryptography_CryptographicBuffer);
+uint32_t number;
+THROW_IF_FAILED(statics->GenerateRandomNumber(&number));
+
+// Constructing with parameters.
+using namespace ABI::Windows::Security::Credentials;
+auto factory = wil::GetActivationFactory<IPasswordCredentialFactory>(
+    RuntimeClass_Windows_Security_Credentials_PasswordCredential);
+wil::unique_hstring resource = ...;
+wil::unique_hstring userName = ...;
+wil::unique_hstring password = ...;
+wil::com_ptr<IPasswordCredential> credential;
+THROW_IF_FAILED(factory->CreatePasswordCredential(resource.get(), userName.get(), password.get(), &credential));
+```
+
+Preferred C++/WinRT alternative:
+
+```cpp
+// Invoking a static method.
+using namespace winrt::Windows::Security::Cryptography;
+uint32_t number = CryptographicBuffer::GenerateRandomNumber();
+
+// Constructing with parameters.
+using namespace winrt::Windows::Security::Credentials;
+winrt::hstring resource = ...;
+winrt::hstring userName = ...;
+winrt::hstring password = ...;
+PasswordCredential credential{ resource, userName, password };
+```
+
+## ActivateInstance
+
+```cpp
+template <typename TInterface>
+com_ptr<TInterface> ActivateInstance(PCWSTR runtimeClass);
+```
+
+The `ActivateInstance` function activates an instance
+of the named Windows Runtime class
+with no parameters.
+In projected languages, this is equivalent to
+invoking the default constructor.
+
+The `TInterface` is the desired interface on the
+resulting object.
+It is usually the object's default interface.
+
+If the object could not be activated,
+or the object does not support the specified interface,
+then an exception is thrown.
+
+Example:
+
+```cpp
+using namespace ABI::Windows::Security::Credentials;
+wil::com_ptr<IPasswordCredential> credential =
+    wil::ActivationInstance<IPasswordCredential>();
+```
+
+Preferred C++/WinRT alternative:
+
+```cpp
+using namespace winrt::Windows::Security::Credentials;
+PasswordCredential credential;
+```
 
 # Windows Runtime events
 

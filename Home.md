@@ -171,7 +171,7 @@ prefix, but uses PascalCase for their naming. These can be used as
 though they were simple functions. Example:
 
 ``` cpp
-if (WI_IsFeatureEnabled(Feature_PenWorkSpace))
+if (WI_IsFlagSet(fileAttributes, FILE_ATTRIBUTE_DIRECTORY))
 {
     // Code ...
 }

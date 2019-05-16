@@ -60,9 +60,17 @@ bool HasEmbeddedNull(_In_opt_ HSTRING value);
 
 Returns `true` if the string contains an embedded null character.
 
+The C++/WinRT equivalent is `winrt::embedded_null(hstring const&)`.
+
 ## TwoPhaseHStringConstructor
 
 The `TwoPhaseHStringConstructor` is a helper class for constructing `HSTRING` objects. It is movable but not copyable.
+
+The C++/WinRT equivalent is to construct the string
+using `std::wstring` or any other convenient string container,
+then construct an `hstring` from it.
+
+and then
 
 ### Usage
 
@@ -187,6 +195,9 @@ to iterate over Windows Runtime collections.
 | `get_range`          | Exceptions  |
 | `get_range_nothrow`  | Error codes |
 | `get_range_failfast` | Fail fast   |
+
+C++/WinRT does not require an adapter.
+Range-based for loops are supported over C++/WinRT collections.
 
 Examples:
 
@@ -731,6 +742,81 @@ PasswordCredential credential;
 
 # Windows Runtime events
 
-TODO: `unique_winrt_event_token_cx` and friends.
-`WI_MakeUniqueWinRtEventTokenCx`
-`WI_MakeUniqueWinRtStaticEventTokenCx`
+These macros have been superseded by
+[C++/WinRT](https://docs.microsoft.com/en-us/windows/uwp/cpp-and-winrt-apis/).
+Prefer to use C++/WinRT to consume Windows Runtime events.
+
+The `unique_winrt_event_token` RAII types
+manage the `EventRegistrationToken` for Windows Runtime events
+and unregister the event handler at destruction.
+
+These types are often used in member variables.
+
+The `unique_winrt_event_token` types maintain a weak reference to the
+event source.
+The `WI_MakeUniqueWinrtEventToken` macros will fail if the event source
+does not support weak references.
+
+  - `WI_MakeUniqueWinRtEventToken(EventName, eventSource, handler, &token)`  
+    Registers for the `eventSource::EventName` event with the specified handler.
+    The token is stored in a `unique_winrt_event_token<Source>`.
+    Throws an exception on failure.
+
+  - `WI_MakeUniqueWinRtEventTokenFailFast(EventName, eventSource, handler, &token)`  
+    Registers for the `eventSource::EventName` event with the specified handler.
+    The token is stored in a `unique_winrt_event_token<Source>`.
+    Fails fast on failure.
+
+  - `WI_MakeUniqueWinRtEventTokenNoThrow(EventName, eventSource, handler, &token)`  
+    Registers for the `eventSource::EventName` event with the specified handler.
+    The token is stored in a `unique_winrt_event_token<Source>`.
+    Returns an `HRESULT` to indicate whether the operation succeeded.
+
+  - `WI_MakeUniqueWinRtEventTokenCx(EventName, eventSource, handler)`  
+    Registers for the `eventSource::EventName` event with the specified handler.
+    The token is returned as a `unique_winrt_event_token_cx<Source>`.
+    Throws an exception on failure.
+
+  - `WI_MakeUniqueWinRtStaticEventTokenCx(EventName, Source, handler)`  
+    Registers for the static `Source::EventName` event with the specified handler.
+    The token is returned as a `unique_winrt_event_token_cx<Source>`.
+    Throws an exception on failure.
+
+Note that only `WI_MakeUniqueWinRtStaticEventTokenCx` supports static events.
+
+## Usage
+
+Example of ABI usage:
+
+```cpp
+wil::com_ptr<Widget> widget = ...;
+wil::com_ptr<TypedEventHandler<Widget, WidgetClosedEventArgs>> handler = ...;
+wil::unique_winrt_event_token<Widget> token;
+
+// Using exceptions.
+WI_MakeUniqueWinRtEventToken(Closed, widget.get(), handler.get(), &token);
+
+// Using fail-fast.
+WI_MakeUniqueWinRtEventTokenFailFast(Closed, widget.get(), handler.get(), &token);
+
+// Using HRESULTs.
+RETURN_IF_FAILED(WI_MakeUniqueWinRtEventTokenNoThrow(Closed, widget.get(), handler.get(), &token));
+```
+
+Example of C++/CX usage:
+
+```cpp
+Widget^ widget = ...;
+TypedEventHandler<Widget, WidgetClosedEventArgs>^ handler = ...;
+
+// Register an instance event, throws on failure.
+wil::unique_winrt_event_token_cx<Widget> token =
+    WI_MakeUniqueWinRtEventTokenCx(Closed, widget, handler);
+
+// Register a static event, throws on failure.
+EventHandler<WidgetAddedEventArgs>^ handler = ...;
+wil::unique_winrt_event_token_cx<Widget> token =
+    WI_MakeUniqueWinRtStaticEventTokenCx(WidgetAdded, Widget, handler);
+```
+
+The C++/WinRT equivalent is `winrt::event_revoker`.

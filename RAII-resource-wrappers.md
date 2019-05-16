@@ -369,6 +369,7 @@ request.
 | `unique_hglobal_locked`              | `HGLOBAL`               | `GlobalUnlock+GlobalFree`                               |                                 |
 | `unique_hglobal_string`              | `PWSTR`                 | `GlobalFree`                                            |                                 |
 | `unique_hheap`                       | `HANDLE`                | `HeapDestroy`                                           |                                 |
+| `unique_hhook`                       | `HHOOK`                 | `UnhookWindowsHookEx`                                   |                                 |
 | `unique_hicon`                       | `HICON`                 | `DestroyIcon`                                           |                                 |
 | `unique_himagelist`                  | `HIMAGELIST`            | `ImageList_Destroy`                                     |                                 |
 | `unique_hinternet`                   | `HINTERNET`             | `InternetCloseHandle`                                   |                                 |

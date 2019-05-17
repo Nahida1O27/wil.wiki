@@ -1573,7 +1573,7 @@ lock.reset();
 ```
 
 Though the need should be rare, if you have a raw `CRITICAL_SECTION`
-without the WIL class or if you have a `RTL_CRITICAL_SECTION`, you can
+without the WIL class, you can
 use the same locking mechanisms (return of an RAII class) through
 methods named identically to the system counterparts in the `wil`
 namespace:
@@ -1581,8 +1581,6 @@ namespace:
 ``` cpp
 auto lock = wil::EnterCriticalSection(&cs);
 auto lock = wil::TryEnterCriticalSection(&cs);
-auto lock = wil::RtlEnterCriticalSection(&rtlcs);
-auto lock = wil::RtlTryEnterCriticalSection(&rtlcs);
 ```
 
 ### Event handles (HANDLE)

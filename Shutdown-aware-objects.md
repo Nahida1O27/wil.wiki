@@ -113,3 +113,43 @@ All three template classes have the following member function:
 
   -  `T& get()`  
      Returns a reference to the wrapped object.
+
+Example:
+
+```cpp
+class FeatureUsageData
+{
+public:
+    FeatureUsageData() = default;
+
+    ~FeatureUsageData()
+    {
+        SaveUsageData();
+    }
+
+    void ProcessShutdown()
+    {
+        SaveUsageData();
+    }
+
+    void LogUsage(std::string const& feature)
+    {
+        auto guard = m_lock.lock_exclusive();
+        ++m_usage[feature];
+    }
+private:
+    wil::srwlock m_lock;
+    std::map<std::string, int> m_usage;
+};
+
+wil::shutdown_aware_object<FeatureUsageData> featureUsageData;
+```
+
+This hypothetical class records feature usage statistics.
+The usage statistics are cached in the `m_usage` map.
+When the DLL unloads or the process terminates,
+the usage statistics are saved by the hypothetical
+`SaveUsageData` method.
+In the case of process termination, we save the usage data,
+but do not destruct the map,
+thereby short-circuiting unnecessary work.

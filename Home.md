@@ -230,8 +230,7 @@ constructs.
 The other pivot is by **functionality**. These are headers like:
 
   - result.h
-  - staging.h
-  - WrlEvent.h
+  - safecast.h
 
 This is where we have a large piece of independent functionality (either
 a single class or a collection of routines that together define

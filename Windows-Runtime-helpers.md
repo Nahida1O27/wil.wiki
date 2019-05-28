@@ -16,7 +16,7 @@ The time helpers require that `<time.h>` be included before including `wil/winrt
 long long const SecondsToStartOf1970 = 0x2b6109100;
 ```
 
-The number of seconds from the Windows Runtime epoch to January 1, 1970. The Winndows RUntime epoch is January 1, 1601.
+The number of seconds from the Windows Runtime epoch to January 1, 1970. The Windows Runtime epoch is January 1, 1601.
 
 ## HundredNanoSecondsInSecond
 

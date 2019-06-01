@@ -70,8 +70,6 @@ The C++/WinRT equivalent is to construct the string
 using `std::wstring` or any other convenient string container,
 then construct an `hstring` from it.
 
-and then
-
 ### Usage
 
 ```cpp

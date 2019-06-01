@@ -197,7 +197,9 @@ to iterate over Windows Runtime collections.
 C++/WinRT does not require an adapter.
 Range-based for loops are supported over C++/WinRT collections.
 
-Examples:
+See [[Ad-hoc range helpers]] for other iterator helpers.
+
+**Examples**
 
 ```cpp
 // assume collection is IVector<T>*, IVectorView<T>*, or IIterable<T>*

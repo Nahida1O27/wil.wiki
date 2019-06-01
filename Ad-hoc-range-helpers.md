@@ -15,14 +15,21 @@ template<typename T> auto make_range(T begin, T end);        // (1)
 template<typename T> auto make_range(T begin, size_t count); // (2)
 ```
 
-The `make_range` function returns a helper object (of unspecified type) which supports the `begin()` and `end()` methods, so that it can be used by a [range-based `for` loop](http://en.cppreference.com/w/cpp/language/range-for).
+The `make_range` function returns a helper object (of unspecified type) that can be used by a [range-based `for` loop](http://en.cppreference.com/w/cpp/language/range-for).
 
   - `T`  
-    A random access iterator (such as a pointer).
+    (1) A type which satisfies the requirements of an [input iterator](https://en.cppreference.com/w/cpp/named_req/InputIterator).  
+    (2) A type which satisfies the requirements of a [random access iterator](https://en.cppreference.com/w/cpp/named_req/RandomAccessIterator).  
+    In practice, `T` is usually a pointer type.
 
-Version (1) iterates over the range [`begin`, `end`). It must be possible to reach `end` by incrementing `begin` zero or more times.
+Version (1) iterates over the range [`begin`, `end`).
 
 Version (2) iterates over the range [`begin`, `begin + count`).
+
+The unspecified type has the following methods:
+
+  - `T begin()` returns `begin`.
+  - `T end()` returns (1) `end` or (2) `begin + count`.
 
 ### Examples
 
@@ -38,8 +45,10 @@ for (auto& value : wil::make_range(lower, upper))
     std::cout << value << " ";
 }
 
-// prints 2 3 3
-for (auto& value : wil::make_range(lower, 3))
+int array[] = { 1, 2, 3, 4, 5 };
+
+// prints 2 3 4
+for (auto& value : wil::make_range(&array[1], 3))
 {
     std::cout << value << " ";
 }

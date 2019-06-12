@@ -273,6 +273,12 @@ destructible](http://en.cppreference.com/w/cpp/types/is_destructible).
 <td><p>(none currently defined)</p></td>
 </tr>
 <tr class="odd">
+<td><p><code>MIDL_user_free</code></p></td>
+<td><p><code>unique_midl_ptr</code><T></p></td>
+<td><p>(none currently defined)</p></td>
+<td><p>(none currently defined)</p></td>
+</tr>
+<tr class="even">
 <td><p><code>SecureZeroMemory</code> + <code>LocalFree</code></p></td>
 <td><p><code>unique_hlocal_secure_ptr</code><T><br />
 <code>unique_hlocal_secure_ptr&lt;T[]&gt;</code></p></td>
@@ -282,12 +288,6 @@ destructible](http://en.cppreference.com/w/cpp/types/is_destructible).
 <td><p><code>make_unique_hlocal_secure_nothrow&lt;T[]&gt;(size)</code><br />
 <code>make_unique_hlocal_secure_failfast&lt;T[]&gt;(size)</code><br />
 <code>make_unique_hlocal_secure&lt;T[]&gt;(size)</code></p></td>
-</tr>
-<tr class="even">
-<td></td>
-<td></td>
-<td></td>
-<td></td>
 </tr>
 <tr class="odd">
 <td><p><code>SecureZeroMemory</code> + <code>CoTaskMemFree</code></p></td>
@@ -339,6 +339,8 @@ request.
 | `unique_cotaskmem_psid`              | `PSID`                  | `CoTaskMemFree`                                         |                                 |
 | `unique_cotaskmem_string`            | `PWSTR`                 | `CoTaskMemFree`                                         |                                 |
 | `unique_cotaskmem_string_secure`     | `PWSTR`                 | `SecureZeroMemory+CoTaskMemFree`                        |                                 |
+| `unique_midl_ansistring`               | `PSTR`                  | `MIDL_user_free`                                     |                                 |
+| `unique_midl_string`                   | `PWSTR`                 | `MIDL_user_free`                                     |                                 |
 | `unique_event`                       | `HANDLE`                | `CloseHandle`                                           | `event_t` methods available     |
 | `unique_event_failfast`              | `HANDLE`                | `CloseHandle`                                           | `event_t` methods available     |
 | `unique_event_nothrow`               | `HANDLE`                | `CloseHandle`                                           | `event_t` methods available     |
@@ -972,6 +974,7 @@ specialized allocators that are covered by WIL's resource header:
   - `unique_lsa_ptr`
   - `unique_wcm_ptr`
   - `unique_wlan_ptr`
+  - `unique_midl_ptr`
 
 Note that some of these pointers are 'secure' pointers; these are merely
 those that have been enlightened with `SecureZeroMemory` when the memory

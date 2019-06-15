@@ -58,6 +58,44 @@ The `ThreadFailureCache` is movable but not copyable. See details below for move
     call `GetFailure()` only from the thread that is watching,
     or when the object is not watching at all.
 
+### Example
+
+The `ThreadFailureCache` can be used as part of an RAII type
+that tracks a sequence of operations leading to a goal.
+If the enclosing type did not reach the success state prior to its
+destruction (due to early return or exception unwinding),
+it can use the `ThreadFailureCache`
+to infer a possible reason for the failure.
+
+```cpp
+class OperationLogger
+{
+public:
+    OperationLogger() = default;
+
+    ~OperationLogger()
+    {
+        if (!m_complete)
+        {
+            auto info = m_cache.GetFailure();
+            if (info)
+            {
+                // log info->hr, info->pszFile, info->uLineNumber, etc.
+            }
+            else
+            {
+                // failure not logged by WIL error macro.
+                // Could be C++ exception like std::bad_alloc or premature return.
+            }            
+    }
+
+    void Complete() { m_complete = true; }
+private:
+    bool m_complete = false;
+    ThreadFailureCache m_cache;
+};
+```
+
 ## Remarks
 
 Leak detection tools may report a memory leak in

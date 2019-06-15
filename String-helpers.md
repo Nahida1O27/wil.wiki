@@ -115,12 +115,11 @@ get a raw string pointer from the inner object.
 
 These functions take any number of strings and concatenates them.
 
-  -   
-    `string_type str_concat`<string_type>`(...)`: Returns the
+  - `string_type str_concat<string_type>(...)`: Returns the
     concatenated string, or throws on failure.
-    `string_type str_concat_failfast`<string_type>`(...)`: Returns the
+  - `string_type str_concat_failfast<string_type>(...)`: Returns the
     concatenated string, or fails fast on failure.
-    `HRESULT str_concat_nothrow(buffer, ...)`: Concatenates the strings
+  - `HRESULT str_concat_nothrow(buffer, ...)`: Concatenates the strings
     to any existing contents of `buffer`. Returns an `HRESULT`
     indicating success or failure.
 
@@ -144,12 +143,11 @@ These functions take a printf-style format string followed by a
 corresponding parameter list. The result is allocated by
 `wil::details::string_maker`.
 
-  -   
-    `string_type str_printf`<string_type>`(PCWSTR formatString, ...)`:
+  - `string_type str_printf<string_type>(PCWSTR formatString, ...)`:
     Returns the formatted string, or throws on failure.
-    `string_type str_printf_failfast`<string_type>`(PCWSTR formatString,
+  - `string_type str_printf_failfast<string_type>(PCWSTR formatString,
     ...)`: Returns the formatted string, or fails fast on failure.
-    `HRESULT str_printf_nothrow(buffer, ...)`: Assigns the formatted
+  - `HRESULT str_printf_nothrow(buffer, ...)`: Assigns the formatted
     string to `buffer`. (Any existing contents of `buffer` are
     overwritten.) Returns an `HRESULT` indicating success or
 failure.

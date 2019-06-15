@@ -100,11 +100,10 @@ PCWSTR str_raw_ptr(anything);
 
 The "anything" parameter can be
 
-  -   
-    `PCWSTR` (returns itself)
-    `HSTRING` (returns `WindowsGetStringRawBuffer`)
-    `const std::wstring&` (returns `c_str()`, requires stl.h)
-    `unique_any_t`<T> (recursively unwraps the object)
+  - `PCWSTR` (returns itself)
+  - `HSTRING` (returns `WindowsGetStringRawBuffer`)
+  - `const std::wstring&` (returns `c_str()`, requires `stl.h`)
+  - `unique_any_t<T>` (recursively unwraps the `T`)
 
 The last rule means that you can pass, for example, a `unique_hstring`
 or `unique_cotaskmem_string`, and the `str_raw_ptr` will unwrap the
@@ -150,7 +149,7 @@ corresponding parameter list. The result is allocated by
   - `HRESULT str_printf_nothrow(buffer, ...)`: Assigns the formatted
     string to `buffer`. (Any existing contents of `buffer` are
     overwritten.) Returns an `HRESULT` indicating success or
-failure.
+    failure.
 
 Examples:
 

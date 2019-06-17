@@ -42,10 +42,13 @@ The `ThreadFailureCache` is movable but not copyable. See details below for move
   - `IgnoreCurrentThread()`  
     Pause watching for errors from the current thread.
     It is an error to call this method when errors are already being ignored.
-    This method must be called from the same thread that called `WatchCurrentThread()`.
+    This method must be called from the same thread that called `WatchCurrentThread()`
+    most recently.
 
   - `WatchCurrentThread()`  
-    Resume watching for errors from the current thread.
+    Watch for errors from the current thread,
+    which can different from the thread that called
+    `IgnoreCurrentThread()`.
     It is an error to call this method when errors are already being watched.
 
   - `FailureInfo const* GetFailure()`  

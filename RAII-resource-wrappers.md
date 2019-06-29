@@ -396,7 +396,6 @@ request.
 | `unique_hwnd`                        | `HWND`                  | `DestroyWindow`                                         |                                 |
 | `unique_mib_iftable`                 | `PMIB_IF_TABLE2`        | `FreeMibTable`                                          |                                 |
 | `unique_mta_usage_cookie`            | `CO_MTA_USAGE_COOKIE`   | `CoDecrementMTAUsage`                                   |                                 |
-| `unique_multi_qi`                    | `MULTI_QI`              | `Release(this.pItf)`                                    |                                 |
 | `unique_mutex`                       | `HANDLE`                | `CloseHandle`                                           | `mutex_t` methods available     |
 | `unique_mutex_failfast`              | `HANDLE`                | `CloseHandle`                                           | `mutex_t` methods available     |
 | `unique_mutex_nothrow`               | `HANDLE`                | `CloseHandle`                                           | `mutex_t` methods available     |
@@ -408,8 +407,6 @@ request.
 | `unique_private_security_descriptor` | `PSECURITY_DESCRIPTOR`  | `DestroyPrivateObjectSecurity`                          |                                 |
 | `unique_process_handle`              | `HANDLE`                | `CloseHandle`                                           |                                 |
 | `unique_process_heap_string`         | `PWSTR`                 | `HeapFree+GetProcessHeap`                               |                                 |
-| `unique_process_information`         | `PROCESS_INFORMATION`   | `CloseHandle(this.hProcess), CloseHandle(this.hThread)` |                                 |
-| `unique_prop_variant`                | `PROPVARIANT`           | `PropVariantClear`                                      |                                 |
 | `unique_rpc_binding`                 | `RPC_BINDING_HANDLE`    | `RpcBindingFree`                                        |                                 |
 | `unique_rpc_binding_vector`          | `RPC_BINDING_VECTOR*`   | `RpcBindingVectorFree`                                  |                                 |
 | `unique_rpc_pickle`                  | `handle_t`              | `MesHandleFree`                                         |                                 |
@@ -422,7 +419,6 @@ request.
 | `unique_semaphore_failfast`          | `HANDLE`                | `CloseHandle`                                           | `semaphore_t` methods available |
 | `unique_semaphore_nothrow`           | `HANDLE`                | `CloseHandle`                                           | `semaphore_t` methods available |
 | `unique_socket`                      | `SOCKET`                | `closesocket`                                           |                                 |
-| `unique_stg_medium`                  | `STGMEDIUM`             | `ReleaseStgMedium`                                      |                                 |
 | `unique_threadpool_io`               | `PTP_IO`                | `CloseThreadpoolIo`                                     |                                 |
 | `unique_threadpool_io_nocancel`      | `PTP_IO`                | `CloseThreadpoolIo`                                     |                                 |
 | `unique_threadpool_io_nowait`        | `PTP_IO`                | `CloseThreadpoolIo`                                     |                                 |
@@ -436,9 +432,7 @@ request.
 | `unique_threadpool_work_nocancel`    | `PTP_WORK`              | `CloseThreadpoolWork`                                   | See below                       |
 | `unique_threadpool_work_nowait`      | `PTP_WORK`              | `CloseThreadpoolWork`                                   | See below                       |
 | `unique_tls`                         | `DWORD`                 | `TlsFree`                                               |                                 |
-| `unique_token_linked_token`          | `TOKEN_LINKED_TOKEN`    | `CloseHandle(this.LinkedToken)`                         |                                 |
 | `unique_tool_help_snapshot`          | `HANDLE`                | `CloseHandle`                                           |                                 |
-| `unique_variant`                     | `VARIANT`               | `VariantClear`                                          |                                 |
 | `unique_wdf_any`<T>                  | `T`                     | `WdfObjectDelete`                                       |                                 |
 | `unique_wdf_collection`              | `WDFCOLLECTION`         | `WdfObjectDelete`                                       |                                 |
 | `unique_wdf_common_buffer`           | `WDFCOMMONBUFFER`       | `WdfObjectDelete`                                       |                                 |
@@ -922,10 +916,14 @@ The following are publicly defined types already covered by WIL's
 resource header. If you need a different type, search WIL's Resource.h
 for the type you need; if you don't find it, consider adding it:
 
-  - `unique_token_linked_token`
-  - `unique_multi_qi`
-  - `unique_stg_medium`
-  - `unique_process_information`
+| Type                         | Wrapped object          | Cleanup                                                   | Notes    |
+| ---------------------------- | ----------------------- | --------------------------------------------------------- | -------- |
+| `unique_multi_qi`            | `MULTI_QI`              | `Release(this->pItf)`                                     |          |
+| `unique_process_information` | `PROCESS_INFORMATION`   | `CloseHandle(this->hProcess), CloseHandle(this->hThread)` |          |
+| `unique_prop_variant`        | `PROPVARIANT`           | `PropVariantClear`                                        |          |
+| `unique_stg_medium`          | `STGMEDIUM`             | `ReleaseStgMedium`                                        |          |
+| `unique_token_linked_token`  | `TOKEN_LINKED_TOKEN`    | `CloseHandle(this.LinkedToken)`                           |          |
+| `unique_variant`             | `VARIANT`               | `VariantClear`                                            |          |
 
 ### wistd::unique\_ptr
 

@@ -20,7 +20,7 @@ The type validation helpers are defined in `wil/common.h`.
 ## verify\_bool
 
 ```cpp
-template<typename T> bool verify_bool(const T& val);
+template<typename T> constexpr bool verify_bool(const T& val);
 ```
 
 Returns `val` converted to a `bool`. The `val` may be one of the following:
@@ -54,7 +54,7 @@ BEEP_IF(CoRevertToSelf()); // not okay: CoRevertToSelf returns HRESULT, not bool
 ## verify\_BOOL
 
 ```cpp
-template<typename T> BOOL verify_BOOL(const T& val);
+template<typename T> constexpr BOOL verify_BOOL(const T& val);
 ```
 
 Returns `val` if it is of type `BOOL`. All other types are rejected with a compile-time error of the form
@@ -80,7 +80,7 @@ BEEP_IF(CoRevertToSelf()); // not okay: CoRevertToSelf returns HRESULT, not bool
 ## verify\_hresult
 
 ```cpp
-template<typename T> HRESULT verify_hresult(const T& val);
+template<typename T> constexpr HRESULT verify_hresult(const T& val);
 ```
 
 Returns `val` if it is of type `HRESULT`. All other types are rejected with a compile-time error of the form

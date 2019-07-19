@@ -1906,38 +1906,53 @@ void LogMessage(...)
 }
 ```
 
-### Kernel spinlock guards (KSPIN\_LOCK)
+### Kernel Spin Locks
 
-WIL defines RAII guard types for use with kernel spinlocks
-(`KSPIN_LOCK`). These guard types are built using `unique_any` and hence
-support all the associated functionality, such as default/empty
-construction, reassignment, explicit reset/release, etc.
-
-Note that resource classes for `KSPIN_LOCK` similar to `wil::srwlock`
-are not provided as spinlocks don't require destruction/cleanup of any
-kind.
+WIL defines a `kernel_spin_lock` class that manages a
+[`KSPIN_LOCK`](https://docs.microsoft.com/en-us/windows-hardware/drivers/kernel/introduction-to-spin-locks)
+exposing appropriate locking methods:
 
 ``` cpp
-KSPIN_LOCK spinLock;
-KeInitializeSpinLock(&spinLock);
+// The constructor initializes the spin lock using KeInitializeSpinLock.
+wil::kernel_spin_lock spinLock1;
+wil::kernel_spin_lock spinLock2;
 
-{
-    // KeAcquireSpinLock/KeReleaseSpinLock
-    auto lockGuard = wil::acquire_kspin_lock(&spinLock);
-}
+// Calls KeAcquireSpinLock. The RAII object returned calls KeReleaseSpinLock
+// when it goes out of scope.
+auto lockGuard1 = spinLock1.acquire();
 
+// Calls KeAcquireSpinLockAtDpcLevel. The RAII object returned calls
+// KeReleaseSpinLockFromDpcLevel when it goes out of scope.
 {
-    // KeAcquireSpinLockAtDpcLevel/KeReleaseSpinLockFromDpcLevel
-    auto lockGuard = wil::acquire_kspin_lock_at_dpc(&spinLock);
+    auto lockGuard2 = spinLock2.acquire_at_dpc();
 }
 
 // Initialize later.
-wil::kspin_lock_guard lockGuard;
+wil::kspin_lock_guard lockGuard2;
 
-lockGuard = wil::acquire_kspin_lock(&spinLock);
+lockGuard2 = spinLock2.acquire();
 
 // Explicit lock release using .reset().
-lockGuard.reset();
+lockGuard2.reset();
+```
+
+The RAII lock guard types returned by these methods are built using `unique_any`
+and hence support all the associated functionality, such as default/empty
+construction, reassignment, explicit reset/release, etc.
+
+Though the need should be rare, if you have a raw `KSPIN_LOCK` not managed by
+the WIL class, you can use the following functions in the `wil` namespace to
+obtain the same RAII lock guard objects returned by the methods on the class:
+
+``` cpp
+// Naturally, the burden is on the user to initialize the KSPIN_LOCK.
+KSPIN_LOCK spinLock1;
+KeInitializeSpinLock(&spinLock1);
+KSPIN_LOCK spinLock2;
+KeInitializeSpinLock(&spinLock2);
+
+auto lockGuard1 = wil::acquire_kspin_lock(&spinLock1);
+auto lockGuard2 = wil::acquire_kspin_lock_at_dpc(&spinLock2);
 ```
 
 ## Usage Issues

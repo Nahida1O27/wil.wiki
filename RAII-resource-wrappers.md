@@ -450,6 +450,9 @@ request.
 | `unique_wer_report`                  | `HREPORT`               | `WerReportCloseHandle`                                  |                                 |
 | `unique_winhttp_hinternet`           | `HINTERNET`             | `WinHttpCloseHandle`                                    |                                 |
 | `unique_wlan_handle`                 | `HANDLE`                | `CloseWlanHandle`                                       |                                 |
+| `unique_allocated_irp`               | `PIRP`                  | `IoFreeIrp`                                             |                                 |
+| `unique_io_workitem`                 | `PIO_WORKITEM`          | `IoFreeWorkItem`                                        |                                 |
+| `unique_kernel_handle`               | `HANDLE`                | `ZwClose`                                               |                                 |
 |                                      |                         |                                                         |                                 |
 
 Notes on particular types above:

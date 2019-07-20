@@ -339,8 +339,8 @@ request.
 | `unique_cotaskmem_psid`              | `PSID`                  | `CoTaskMemFree`                                         |                                 |
 | `unique_cotaskmem_string`            | `PWSTR`                 | `CoTaskMemFree`                                         |                                 |
 | `unique_cotaskmem_string_secure`     | `PWSTR`                 | `SecureZeroMemory+CoTaskMemFree`                        |                                 |
-| `unique_midl_ansistring`               | `PSTR`                  | `MIDL_user_free`                                     |                                 |
-| `unique_midl_string`                   | `PWSTR`                 | `MIDL_user_free`                                     |                                 |
+| `unique_midl_ansistring`             | `PSTR`                  | `MIDL_user_free`                                        |                                 |
+| `unique_midl_string`                 | `PWSTR`                 | `MIDL_user_free`                                        |                                 |
 | `unique_event`                       | `HANDLE`                | `CloseHandle`                                           | `event_t` methods available     |
 | `unique_event_failfast`              | `HANDLE`                | `CloseHandle`                                           | `event_t` methods available     |
 | `unique_event_nothrow`               | `HANDLE`                | `CloseHandle`                                           | `event_t` methods available     |
@@ -441,11 +441,12 @@ request.
 | `unique_wdf_key`                     | `WDFKEY`                | `WdfObjectDelete`                                       |                                 |
 | `unique_wdf_memory`                  | `WDFMEMORY`             | `WdfObjectDelete`                                       |                                 |
 | `unique_wdf_object`                  | `WDFOBJECT`             | `WdfObjectDelete`                                       |                                 |
-| `unique_wdf_spin_lock`               | `WDFSPINLOCK`           | `WdfObjectDelete`                                       |                                 |
+| `unique_wdf_spin_lock`               | `WDFSPINLOCK`           | `WdfObjectDelete`                                       | See below                       |
 | `unique_wdf_string`                  | `WDFSTRING`             | `WdfObjectDelete`                                       |                                 |
 | `unique_wdf_timer`                   | `WDFTIMER`              | `WdfObjectDelete`                                       |                                 |
-| `unique_wdf_wait_lock`               | `WDFWAITLOCK`           | `WdfObjectDelete`                                       |                                 |
+| `unique_wdf_wait_lock`               | `WDFWAITLOCK`           | `WdfObjectDelete`                                       | See below                       |
 | `unique_wdf_work_item`               | `WDFWORKITEM`           | `WdfObjectDelete`                                       |                                 |
+| `unique_wdf_object_reference`        | `T`                     | `WdfObjectDereferenceWithTag`                           | See below                       |
 | `unique_wer_report`                  | `HREPORT`               | `WerReportCloseHandle`                                  |                                 |
 | `unique_winhttp_hinternet`           | `HINTERNET`             | `WinHttpCloseHandle`                                    |                                 |
 | `unique_wlan_handle`                 | `HANDLE`                | `CloseWlanHandle`                                       |                                 |
@@ -462,6 +463,9 @@ Notes on particular types above:
   - For threadpool handles, the plain, unqualified name cancels on
     destruction, the `_nocancel` suffix waits on destruction, and the
     `_nowait` suffix neither cancels nor waits.
+
+<!-- end list -->
+
   - A more idiomatic name for `unique_any_psid` might be
     `unique_hlocal_sid`, as it frees the SID with `LocalFree`tand there
     is nothing about SIDs that requires them to be allocated with
@@ -479,6 +483,12 @@ Notes on particular types above:
     `hwnd` member), and `unique_hdc_paint` frees the DC with `EndPaint`
     (and the window and `PAINTSTRUCT` are available in the `hwnd` and
     `ps` members).
+
+<!-- end list -->
+
+  - `unique_wdf_spin_lock` and `unique_wdf_wait_lock` provide lock methods that
+    return RAII lock guard objects that automatically release the lock when they
+    go out of scope. See [[WDF Resource Classes|RAII resource wrappers#WDF-resource-wrappers]] for more details.
 
 #### Defining a new `unique_any` type
 
@@ -2008,6 +2018,70 @@ Class summary:
     `false` if the wait timed out. The time is specified in a manner similar to
     that in
     [`KeWaitForSingleObject`](https://docs.microsoft.com/en-us/windows-hardware/drivers/ddi/content/wdm/nf-wdm-kewaitforsingleobject).
+
+### WDF Resource Classes
+
+WIL defines `unique_any` specializations for managing
+[WDF](https://docs.microsoft.com/en-us/windows-hardware/drivers/wdf/summary-of-framework-objects)
+objects that need to be deleted using `WdfObjectDelete`.
+`wil::unique_wdf_any<T>` can hold any WDF object `T`, but specializations are
+provided for common WDF object types, such as `wil::unique_wdf_collection`,
+`wil::unique_wdf_memory`, etc.
+
+`wil::unique_wdf_spin_lock` and `wil::unique_wdf_wait_lock` provide additional
+methods:
+
+  - A `create(...)` method that calls the appropriate construction function
+    (`WdfSpinLockCreate` or `WdfWaitLockCreate`). The method optionally takes a
+    `WDF_OBJECT_ATTRIBUTES` structure.
+  - An `acquire()` method that acquires the lock and returns a RAII lock guard
+    object that releases the lock when it goes out of scope. The lock guard
+    objects are themselves `unique_any` objects with all the associated
+    functionality.
+  - `wil::unique_wdf_wait_lock` additionally has a `try_acquire()` method that
+    returns immediately if the lock is already held (note that WDF wait
+    locks cannot be acquired recursively).
+
+```cpp
+wil::unique_wdf_wait_lock waitLock;
+if (NT_SUCCESS(waitLock.create()))
+{
+    auto lockGuard = waitLock.acquire();
+}
+
+wil::wdf_spin_lock_release_scope_exit lockGuard;
+wil::unique_wdf_spin_lock spinLock;
+if (NT_SUCCESS(spinLock.create()))
+{
+    lockGuard = spinLock.acquire();
+}
+
+lockGuard.reset();
+```
+
+`wil::unique_wdf_object_reference<T>` is a `unique_any` specialization used to
+manage a WDF object reference that needs to be released using
+`WdfObjectDereferenceWithTag`. The macro `WI_WdfObjectReferenceIncrement` can be
+used to acquire a reference on a WDF object using `WdfObjectReferenceActual` and
+wrap it into a `wil::unique_wdf_object_reference<T>`, automatically deducing the
+type of the WDF object. The macro captures the source file and line number for
+use with the WDF tag tracker (if enabled). Alternatively, if the source file and
+line number information has already been captured from elsewhere, you may use
+`wil::wdf_object_reference_increment` directly.
+
+```cpp
+WDFDRIVER driver = WdfGetDriver();
+
+auto wdfObjectRef = WI_WdfObjectReferenceIncrement(driver, "Tag string");
+
+// "Detach" the reference.
+auto referenceAndTag = wdfObjectRef.release();
+
+// "Attach" it to a new RAII object.
+wil::unique_wdf_object_reference<WDFDRIVER> wdfObjectRef2{ referenceAndTag };
+
+wdfObjectRef2.reset();
+```
 
 ## Usage Issues
 

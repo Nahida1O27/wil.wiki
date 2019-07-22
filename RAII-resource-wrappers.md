@@ -491,7 +491,7 @@ Notes on particular types above:
 
   - `unique_wdf_spin_lock` and `unique_wdf_wait_lock` provide lock methods that
     return RAII lock guard objects that automatically release the lock when they
-    go out of scope. See [[WDF Resource Classes|RAII resource wrappers#WDF-resource-wrappers]] for more details.
+    go out of scope. See [[WDF Resource Classes|RAII resource wrappers#wdf-resource-classes]] for more details.
 
 #### Defining a new `unique_any` type
 

@@ -224,6 +224,12 @@ destructible](http://en.cppreference.com/w/cpp/types/is_destructible).
 <td><p>(none currently defined)</p></td>
 <td><p>(none currently defined)</p></td>
 </tr>
+<tr>
+<td><p><code>VirtualFree(MEM_RELEASE)</code></p></td>
+<td><p><code>unique_virtualalloc_ptr</code><T></p></td>
+<td><p>(none currently defined)</p></td>
+<td><p>(none currently defined)</p></td>
+</tr>
 <tr class="odd">
 <td><p><code>WTSFreeMemory</code></p></td>
 <td><p><code>unique_wtsmem_ptr</code><T></p></td>

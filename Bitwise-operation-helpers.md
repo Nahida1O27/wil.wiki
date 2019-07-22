@@ -1,6 +1,7 @@
 # Bitwise operation helpers
 
-[[WIL|Home]] defines a number of helper macros to improve readability
+[[WIL|Home]] defines a number of helper macros in `wil/common.h`
+to improve readability
 and reduce the error rate of bitwise operations.
 
 The macros improve readability by expressing the operation concisely:

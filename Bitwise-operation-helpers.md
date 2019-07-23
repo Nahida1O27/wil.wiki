@@ -141,3 +141,37 @@ if (WI_IsFlagSet(days, DaysOfWeek::None)) // error
 if (WI_IsFlagSet(days, DaysOfWeek::Sunday | DaysOfWeek::Saturday)) // error
 
 ```
+
+## Other helpers
+
+### WI_EnumValue
+
+The `WI_EnumValue` macro returns an unsigned integer of the same width and numeric value
+as the provided enum value.
+This is handy when validating that an enum's fields match some other set of integers.
+
+```C++
+enum class DropEffects
+{
+    None = 0x0000,
+    Copy = 0x0001,
+    Move = 0x0002,
+    Link = 0x0004,
+};
+
+static_assert(WI_EnumValue(DropEffects::None) == DROPEFFECT_NONE);
+static_assert(WI_EnumValue(DropEffects::Copy) == DROPEFFECT_COPY);
+static_assert(WI_EnumValue(DropEffects::Move) == DROPEFFECT_MOVE);
+static_assert(WI_EnumValue(DropEffects::Link) == DROPEFFECT_LINK);
+```
+
+### WI_StaticAssertSingleBitSet
+
+Forces a compiler error if the value is not an exact power of two. Returns the original value. This is typically used to build other bit manipulation macros.
+
+```C++
+if (effect & WI_StaticAssertSingleBitSet(DropEffects::Copy))
+{
+   ...
+}
+```

@@ -251,7 +251,9 @@ void WriteAccessEntry()
     // Switch to running as the service
     auto runAsSelf = wil::run_as_self();
     wil::unique_hfile log { ::CreateFile( ..., FILE_WRITE, ...) };
-    ::WriteFile(log.get(), userId->User.Sid, GetLengthSid(userId->User.Sid), &wrote);
+    DWORD wrote{};
+    THROW_IF_WIN32_BOOL_FALSE(::WriteFile(log.get(), userId->User.Sid,
+        GetLengthSid(userId->User.Sid), &wrote));
 } // impersonation reverts here, back to the RPC caller's token
 ```
 
@@ -259,9 +261,8 @@ void WriteAccessEntry()
 
 This method returns an initialized object structured like a 
 [SID](https://docs.microsoft.com/en-us/windows/win32/secauthz/security-identifiers)
-but without requiring an allocation or call to `AllocateAndInitializeSid`
-by using a stack/heap allocated structure. It's convenient when the SID is fixed
-and known at compilation time.
+but without requiring an allocation or call to `AllocateAndInitializeSid`.
+It's convenient when the SID is fixed or known at compilation time.
 
 ```cpp
 template<typename... Ts>

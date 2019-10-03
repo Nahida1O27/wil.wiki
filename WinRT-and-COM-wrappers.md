@@ -544,39 +544,46 @@ with a null pointer (for `com_weak_copy_nothrow`).
 
 ## Object creation helpers
 
-  - The `Class` type must support `__uuidof`.
-  - The `dwClsContext` parameter is optional and defaults to
+The object creation helpers follow these patterns:
+
+* `com_ptr<Interface> CoCreateInstance<Class, Interface>(DWORD dwClsContext)`
+* `com_ptr<Interface> CoCreateInstance<Interface>(REFCLSID rclsid, DWORD dwClsContext)`
+* `com_ptr<Interface> CoGetClassObject<Class, Interface>(DWORD dwClsContext)`
+* `com_ptr<Interface> CoGetClassObject<Interface>(REFCLSID rclsid, DWORD dwClsContext)`
+
+Notes:
+
+  - You can specify a `Class` (which must support `__uuidof`) as a template parameter
+     or a `REFCLSID` as a function parameter.
+  - The `Interface` template parameter is optional and defaults to
+    `IUnknown`.
+  - The `dwClsContext` function parameter is optional and defaults to
     `CLSCTX_INPROC_SERVER`.
+
+The following table demonstrates all the error policies.
 
 <table>
 <tr>
 <th>Error policy</th>
-<th>CoCreateInstance helper</th>
-<th>CoGetClassObject helper</th>
+<th>Functions</th>
 </tr>
 <tr>
-<td><code>err_exception_policy</code><br>
+<td><tt>err_exception_policy</tt><br>
     Throws on failure.</td>
-<td><code>com_ptr&lt;Interface&gt; CoCreateInstance&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
-    <code>com_ptr&lt;IUnknown&gt; CoCreateInstance&lt;Class&gt;(DWORD dwClsContext)</code></td>
-<td><code>com_ptr&lt;Interface&gt; CoGetClassObject&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
-    <code>com_ptr&lt;IUnknown&gt; CoGetClassObject&lt;Class&gt;(DWORD dwClsContext)</code></td>
+<td><tt>com_ptr&lt;Interface&gt; CoCreateInstance(...)</tt><br>
+    <tt>com_ptr&lt;Interface&gt; CoGetClassObject(...)</tt></td>
 </tr>
 <tr>
-<td><code>err_failfast_policy</code><br>
+<td><tt>err_failfast_policy</tt><br>
     Fails fast on failure.</td>
-<td><code>com_ptr_failfast&lt;Interface&gt; CoCreateInstanceFailFast&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
-    <code>com_ptr_failfast&lt;IUnknown&gt; CoCreateInstanceFailFast&lt;Class&gt;(DWORD dwClsContext)</code></td>
-<td><code>com_ptr_failfast&lt;Interface&gt; CoGetClassObjectFailFast&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
-    <code>com_ptr_failfast&lt;IUnknown&gt; CoGetClassObjectFailFast&lt;Class&gt;(DWORD dwClsContext)</code></td>
+<td><tt>com_ptr_failfast&lt;Interface&gt; CoCreateInstanceFailFast(...)</tt><br>
+    <tt>com_ptr_failfast&lt;Interface&gt; CoGetClassObjectFailFast(...)</tt></td>
 </tr>
 <tr>
-<td><code>err_returncode_policy</code><br>
+<td><tt>err_returncode_policy</tt><br>
     Returns empty on failure.</td>
-<td><code>com_ptr_nothrow&lt;Interface&gt; CoCreateInstanceNoThrow&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
-    <code>com_ptr_nothrow&lt;IUnknown&gt; CoCreateInstanceNoThrow&lt;Class&gt;(DWORD dwClsContext)</code></td>
-<td><code>com_ptr_nothrow&lt;Interface&gt; CoGetClassObjectNoThrow&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
-    <code>com_ptr_nothrow&lt;IUnknown&gt; CoGetClassObjectNoThrow&lt;Class&gt;(DWORD dwClsContext)</code></td>
+<td><tt>com_ptr_nothrow&lt;Interface&gt; CoCreateInstanceNoThrow(...)</tt><br>
+    <tt>com_ptr_nothrow&lt;Interface&gt; CoGetClassObjectNoThrow(...)</tt></td>
 </tr>
 </table>
 

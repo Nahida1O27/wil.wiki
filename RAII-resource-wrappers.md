@@ -353,6 +353,7 @@ request.
 | `unique_event_watcher`               | `event_watcher_state*`  | `CloseHandle`                                           |                                 |
 | `unique_event_watcher_failfast`      | `event_watcher_state*`  | `CloseHandle`                                           |                                 |
 | `unique_event_watcher_nothrow`       | `event_watcher_state*`  | `CloseHandle`                                           |                                 |
+| `unique_file`                        | `FILE*`                 | `fclose`                                               |                                 |
 | `unique_haccel`                      | `HACCEL`                | `DestroyAccelerator`                                    |                                 |
 | `unique_handle`                      | `HANDLE`                | `CloseHandle`                                           |                                 |
 | `unique_hbitmap`                     | `HBITMAP`               | `DeleteObject`                                          |                                 |
@@ -398,6 +399,7 @@ request.
 | `unique_hstring`                     | `HSTRING`               | `WindowsDeleteString`                                   |                                 |
 | `unique_hstring_buffer`              | `HSTRING_BUFFER`        | `WindowsDeleteStringBuffer`                             |                                 |
 | `unique_htheme`                      | `HTHEME`                | `CloseThemeData`                                        |                                 |
+| `unique_hwineventhook`               | `HWINEVENTHOOK`         | `UnhookWinEvent`                                       |                                 |
 | `unique_hwinsta`                     | `HWINSTA`               | `CloseWindowStation`                                    |                                 |
 | `unique_hwnd`                        | `HWND`                  | `DestroyWindow`                                         |                                 |
 | `unique_mib_iftable`                 | `PMIB_IF_TABLE2`        | `FreeMibTable`                                          |                                 |

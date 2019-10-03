@@ -148,6 +148,12 @@ if (ptr)
     // resource is assigned
 }
 
+// Same as previous
+if (ptr.is_valid())
+{
+    // resource is assigned
+}
+
 // Free the resource
 ptr.reset();
 

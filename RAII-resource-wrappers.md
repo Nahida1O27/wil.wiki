@@ -374,7 +374,7 @@ request.
 | `unique_hgdiobj`                     | `HGDIOBJ`               | `DeleteObject`                                          |                                 |
 | `unique_hglobal`                     | `HGLOBAL`               | `GlobalFree`                                            |                                 |
 | `unique_hglobal_ansistring`          | `PSTR`                  | `GlobalFree`                                            |                                 |
-| `unique_hglobal_locked`              | `HGLOBAL`               | `GlobalUnlock+GlobalFree`                               |                                 |
+| `unique_hglobal_locked`              | `HGLOBAL`               | `GlobalUnlock`                                          | Calls `GlobalLock` on construction. |                                 |
 | `unique_hglobal_string`              | `PWSTR`                 | `GlobalFree`                                            |                                 |
 | `unique_hheap`                       | `HANDLE`                | `HeapDestroy`                                           |                                 |
 | `unique_hhook`                       | `HHOOK`                 | `UnhookWindowsHookEx`                                   |                                 |

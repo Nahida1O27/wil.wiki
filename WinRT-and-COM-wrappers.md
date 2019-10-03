@@ -557,26 +557,26 @@ with a null pointer (for `com_weak_copy_nothrow`).
 <tr>
 <td><code>err_exception_policy</code><br>
     Throws on failure.</td>
-<td><code>com_ptr</code><Interface><code> CoCreateInstance&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
-    <code>com_ptr</code><IUnknown><code> CoCreateInstance</code><Class><code>(DWORD dwClsContext)</code></td>
-<td><code>com_ptr</code><Interface><code> CoGetClassObject&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
-    <code>com_ptr</code><IUnknown><code> CoGetClassObject</code><Class><code>(DWORD dwClsContext)</code></td>
+<td><code>com_ptr&lt;Interface&gt; CoCreateInstance&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
+    <code>com_ptr&lt;IUnknown&gt; CoCreateInstance&lt;Class&gt;(DWORD dwClsContext)</code></td>
+<td><code>com_ptr&lt;Interface&gt; CoGetClassObject&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
+    <code>com_ptr&lt;IUnknown&gt; CoGetClassObject&lt;Class&gt;(DWORD dwClsContext)</code></td>
 </tr>
 <tr>
 <td><code>err_failfast_policy</code><br>
     Fails fast on failure.</td>
-<td><code>com_ptr_failfast</code><Interface><code> CoCreateInstanceFailFast&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
-    <code>com_ptr_failfast</code><IUnknown><code> CoCreateInstanceFailFast</code><Class><code>(DWORD dwClsContext)</code></td>
-<td><code>com_ptr_failfast</code><Interface><code> CoGetClassObjectFailFast&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
-    <code>com_ptr_failfast</code><IUnknown><code> CoGetClassObjectFailFast</code><Class><code>(DWORD dwClsContext)</code></td>
+<td><code>com_ptr_failfast&lt;Interface&gt; CoCreateInstanceFailFast&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
+    <code>com_ptr_failfast&lt;IUnknown&gt; CoCreateInstanceFailFast&lt;Class&gt;(DWORD dwClsContext)</code></td>
+<td><code>com_ptr_failfast&lt;Interface&gt; CoGetClassObjectFailFast&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
+    <code>com_ptr_failfast&lt;IUnknown&gt; CoGetClassObjectFailFast&lt;Class&gt;(DWORD dwClsContext)</code></td>
 </tr>
 <tr>
 <td><code>err_returncode_policy</code><br>
     Returns empty on failure.</td>
-<td><code>com_ptr_nothrow</code><Interface><code> CoCreateInstanceNoThrow&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
-    <code>com_ptr_nothrow</code><IUnknown><code> CoCreateInstanceNoThrow</code><Class><code>(DWORD dwClsContext)</code></td>
-<td><code>com_ptr_nothrow</code><Interface><code> CoGetClassObjectNoThrow&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
-    <code>com_ptr_nothrow</code><IUnknown><code> CoGetClassObjectNoThrow</code><Class><code>(DWORD dwClsContext)</code></td>
+<td><code>com_ptr_nothrow&lt;Interface&gt; CoCreateInstanceNoThrow&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
+    <code>com_ptr_nothrow&lt;IUnknown&gt; CoCreateInstanceNoThrow&lt;Class&gt;(DWORD dwClsContext)</code></td>
+<td><code>com_ptr_nothrow&lt;Interface&gt; CoGetClassObjectNoThrow&lt;Class, Interface&gt;(DWORD dwClsContext)</code><br>
+    <code>com_ptr_nothrow&lt;IUnknown&gt; CoGetClassObjectNoThrow&lt;Class&gt;(DWORD dwClsContext)</code></td>
 </tr>
 </table>
 

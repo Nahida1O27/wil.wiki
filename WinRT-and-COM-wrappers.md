@@ -135,6 +135,19 @@ instead.
   - `T* const* addressof() const`  
     Const version of above. The returned pointer cannot be modified.
 
+  - `T** put()`  
+    Releases the current COM object and returns the address of the internal pointer.
+    Use this method when passing the `com_ptr_t` as a `_Out_` parameter.
+
+  - `T** operator&()`  
+    Same as `put()`.
+
+  - `void** put_void()`  
+    Same as `put()`, but returns the address as a `void**`.
+
+  - `IUnknown** put_unknown()`  
+    Same as `put()`, but returns the address as a `IUnknown**`.
+    
   - `swap(com_ptr_t<T, ...>& other)` and  
     `swap(Microsoft::WRL::ComPtr<T>& other)`  
     Swap pointers with another wrapper. The wrappers must wrap the same

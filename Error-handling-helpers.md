@@ -573,6 +573,17 @@ macros**. For the most up-to-date API, see
 [`result_macros.h`](https://github.com/Microsoft/wil/blob/master/include/wil/result_macros.h#L584),
 starting at around line 584.
 
+The error handling macros are designed for functions which either
+
+* report errors by throwing a C++ exception, or
+* report errors by returning a failure `HRESULT`.
+
+If your function reports errors in some other way,
+you can use the facade pattern (described above)
+to wrap an `HRESULT`-based immediately-executed lambda,
+and then convert the failed `HRESULT` to your desired
+error-reporting mechanism.
+
 ### Error handling patterns
 
 WIL provides error handling macros for many common patterns

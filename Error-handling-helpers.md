@@ -573,7 +573,7 @@ macros**. For the most up-to-date API, see
 [`result_macros.h`](https://github.com/Microsoft/wil/blob/master/include/wil/result_macros.h#L584),
 starting at around line 584.
 
-The error handling macros are designed for functions which either
+The error handling macros are designed to be used by functions which either
 
 * report errors by throwing a C++ exception, or
 * report errors by returning a failure `HRESULT`.

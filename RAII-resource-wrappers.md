@@ -1087,6 +1087,11 @@ token:
 ``` cpp
 using unique_connection_point_cookie =
     unique_com_token<IConnectionPoint, DWORD, decltype(IConnectionPointUnadvise), IConnectionPointUnadvise>;
+
+// It's also possible to directly pass the interface method,
+// avoiding the need to write a function wrapping the member call.
+using unique_connection_point_cookie =
+    unique_com_token<IConnectionPoint, DWORD, decltype(&IConnectionPoint::Unadvise), &IConnectionPoint::Unadvise>;
 ```
 
 Using the newly defined type:
@@ -1177,6 +1182,9 @@ interface:
 
 ``` cpp
 using unique_closable_call = unique_com_call<IClosable, decltype(CloseIClosable), CloseIClosable>;
+
+// same as unique_com_token
+using unique_closable_call = unique_com_call<IClosable, decltype(&IClosable::Close), &IClosable::Close>;
 ```
 
 Using the newly defined type:

@@ -20,15 +20,19 @@ effective token, checking first
 and then [the process](https://docs.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-openprocesstoken).
 
 ```cpp
-unique_handle open_current_acess_token(unsigned long access = TOKEN_QUERY, OpenThreadTokenAs openAs = OpenThreadTokenAs::Self);
+unique_handle open_current_access_token(
+    unsigned long access = TOKEN_QUERY,
+    OpenThreadTokenAs openAs = OpenThreadTokenAs::Current);
 ```
 
 By default the token is opened with [`TOKEN_QUERY` access](https://docs.microsoft.com/en-us/windows/win32/secauthz/access-rights-for-access-token-objects)
 which allows inspection of the token but nothing else. This parameter is
 passed along to `OpenThreadToken` and `OpenProcessToken`.
 
-The `OpenThreadTokenAs::Self` option controls whether the call to
-`OpenThreadToken` passes `TRUE` for `OpenAsSelf`.  This is useful
+By default, the access check is made against the current security
+context of the calling thread (`OpenThreadTokenAs::Current`).
+Passing `OpenThreadTokenAs::Self` performs the access check
+against the process security context instead. This is useful
 when the current thread is a low-rights token and the desired access
 is available to the _process_ but not to the _thread_ token.
 
@@ -40,12 +44,29 @@ Example:
 ```cpp
 auto check_token = wil::open_current_access_token(TOKEN_QUERY);
 
-auto check_token = wil::open_current_access_token(TOKEN_IMPERSONATE | TOKEN_QUERY, OpenThreadTokenAs::Self);
+auto check_token = wil::open_current_access_token(
+    TOKEN_IMPERSONATE | TOKEN_QUERY, OpenThreadTokenAs::Self);
 ```
 
-* The `nothrow` version clears the output token parameter and returns
-    `GetLastError` as an `HRESULT`.
-* The `failfast` version fails fast if the token cannot be opened.
+### Method Variants
+
+```cpp
+unique_handle open_current_access_token_failfast(
+    ULONG access = TOKEN_QUERY,
+    OpenThreadTokenAs openAs = OpenThreadTokenAs::Current);
+```
+
+The `failfast` version fails fast if the token cannot be opened.
+
+```cpp
+HRESULT open_current_access_token_nothrow(
+    HANDLE* token,
+    ULONG access = TOKEN_QUERY,
+    OpenThreadTokenAs openAs = OpenThreadTokenAs::Current);
+```
+
+The `nothrow` version clears the output token parameter on failure
+and returns `GetLastError` as an `HRESULT`.
 
 ## Pseudo-token helpers
 
@@ -57,17 +78,32 @@ Examples include:
 * [GetCurrentProcessToken](https://docs.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getcurrentprocesstoken)
 * [GetCurrentThreadToken](https://docs.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getcurrentthreadtoken)
 
-`wil::GetCurrentThreadEffectiveTokenWithOverride` takes a token parameter,
-and if it's `nullptr`, returns `GetCurrentThreadEffectiveToken` instead.
-Useful for methods that want to take `nullptr` to mean "the current token"
-rather than pushing a call to `GetCurrentThreadEffectiveToken` upstream.
+```cpp
+HANDLE GetCurrentThreadEffectiveTokenWithOverride(HANDLE tokenHandle);
+```
+
+The `GetCurrentThreadEffectiveTokenWithOverride` function returns
+`GetCurrentThreadEffectiveToken()` if the `tokenHandle` parameter is null;
+otherwise, it returns the `tokenHandle`.
+The idea is that the function normally returns
+`GetCurrentThreadEffectiveToken()`,
+but passing an explicit non-null `tokenHandle` overrides that behavior.
+
+This function is useful when you want to allow `nullptr` to mean "the current token",
+rather than requiring the caller to call `GetCurrentThreadEffectiveToken()`
+explicitly.
+
+The handle returned by `GetCurrentThreadEffectiveTokenWithOverride` should
+not be stored in a `unique_handle` because its lifetime is controlled by
+the input parameter
+(and in the case of a pseudo-handle, it may not be an actual token at all).
 
 Examples:
 
 ```cpp
 THROW_IF_WIN32_BOOL_FALSE(::AccessCheck(
     ...,
-    wil::GetCurrentThreadEffectiveTokenWithOverride(m_myToken.get()),
+    wil::GetCurrentThreadEffectiveTokenWithOverride(m_customToken.get()),
     ...));
 ```
 
@@ -82,25 +118,26 @@ simplifies this operation.
 The token methods follow these patterns:
 
 ```cpp
-// Variably-sized data emitted in a unique_ptr<>
+// Variably-sized data returned in a unique_ptr<>
 template<typename T>
 wistd::unique_ptr<T> get_token_information(_In_ HANDLE token = nullptr);
 
-// Statically-sized data emitted in a unique_ptr<>
+// Statically-sized data returned directly
 template<typename T>
 T get_token_information(_In_ HANDLE token = nullptr);
 ```
 
 ### Template Parameters
 
-- `T`
+- `T`  
     A structure related to a [token information class](https://docs.microsoft.com/en-us/windows/win32/api/winnt/ne-winnt-_token_information_class).
     The structure type is matched to a `TOKEN_INFORMATION_CLASS` when calling
-    `GetTokenInformation`.  When the class data is variably sized (such as
-    [`TOKEN_USER`](https://docs.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-token_user) )
-    the result is emitted inside a `wistd::unique_ptr<T>`.
+    `GetTokenInformation`.  When the class data is variably sized,
+    such as
+    [`TOKEN_USER`](https://docs.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-token_user),
+    the result is wrapped inside a `wistd::unique_ptr<T>`.
 
-A list of the supported structures and class levels:
+The following structures and class levels are supported:
 
 | `TOKEN_INFORMATION_CLASS` | Output Type |
 | ------------------------- | ----------- |
@@ -124,7 +161,7 @@ A list of the supported structures and class levels:
 
 ### Token parameter
 
-- `token`
+- `token`  
     When passed, this is the token whose information is to be queried. Both
     real and pseudo-tokens are valid parameters. Real tokens must have been
     opened with `TOKEN_QUERY` access.  When defaulted (or explicitly passed
@@ -153,7 +190,7 @@ if (wil::get_token_information<TOKEN_TYPE>() == TokenImpersonation)
 ### Method Variants
 
 Nonthrowing variants emit their results through their first parameter. When
-the information query fails `GetLastError` is returned inside an `HRESULT`.
+the information query fails, `GetLastError` is returned inside an `HRESULT`.
 
 ```cpp
 template<typename T>
@@ -180,9 +217,9 @@ T get_token_information_failfast(_In_ HANDLE token = nullptr);
 Impersonation changes the current thread token to another token so the
 thread can access resources available to the impersonated token. The key
 method is [`SetThreadToken`](https://docs.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-setthreadtoken)
-which replaces the current thread token with a new token. Many implementations
-treat the thread token like a 'stack', pushing and popping tokens onto
-the thread and removing them after access operations are completed.
+which replaces the current thread token with a new token. It is common to
+change the thread token temporarily, perform some operations,
+and then restore the original thread token.
 
 ```cpp
 unique_token_reverter impersonate_token(_In_ HANDLE token);
@@ -190,27 +227,31 @@ unique_token_reverter impersonate_token(_In_ HANDLE token);
 
 This method calls `SetThreadToken` with its parameter and returns a scope-
 exit object that resets the token back to whatever it had been before.
-The passed-in token must beena acquired with `TOKEN_IMPERSONATE` access.
+The passed-in token must have been acquired with `TOKEN_IMPERSONATE` access.
 
-If impersonation fails `GetLastError` is thrown inside a `wil::ResultException`.
-as an `HRESULT`.
+Note that passing `nullptr` as the token causes the thread
+to stop impersonating.
 
-Impersonation is reverted when the returned object is destructed or
+If impersonation fails, `GetLastError` is placed in an `HRESULT`
+and thrown inside a `wil::ResultException`.
+
+Impersonation is reverted when the `unique_token_reverter` object is destructed or
 `.reset()`.
 
 ```cpp
-// Open the caller's log file
+// Impersonate the caller when opening the caller's log file.
 auto runAs = wil::impersonate_token(m_callerToken.get());
 wil::unique_hfile log { ::CreateFile( ..., FILE_READ, ... ) };
 
-// Go back to running as us - the log file handle still has 'read' access
+// Restore the original token.
+// The log file handle still has 'read' access.
 runAs.reset();
 ::ReadFile( log.get(), ... );
 ```
 
 ### Method Variants
 
-A nonthrowing version takes the "undo" object as a parameter and
+A nonthrowing version takes the reverter object as a parameter and
 initializes it during the call. Errors during impersonation are
 emitted as `GetLastError` wrapped in an `HRESULT`.
 
@@ -282,7 +323,7 @@ auto systemSid = wil::make_static_sid(
 RETURN_IF_WIN32_ERROR(::SetNamedSecurity(..., &systemSid, ...));
 ```
 
-APIs that accept `PSID` will accept `&sid_t<N>` as `PSID` is an alias of `PVOID`. For
+Functions that accept `PSID` will accept `&sid_t<N>` as `PSID` is an alias of `PVOID`. For
 explicit conversion, use the `.get()` method which returns `PSID`.
 
 ### Method Variants
@@ -306,7 +347,7 @@ template<typename... Ts>
 bool test_token_membership(_In_ HANDLE token, const SID_IDENTIFIER_AUTHORITY& authority, Ts&&... subAuthorities);
 ```
 
-As a sample this method checks to see if the caller is a member of the
+This sample function checks whether the caller is a member of the
 "domain guests" group:
 
 ```cpp
@@ -318,13 +359,13 @@ bool IsGuest()
 
 ### Parameters
 
-- `token`
+- `token`  
     The token to use when looking for membership. Passing `nullptr` uses the effective
     thread token instead.
-- `authority`
+- `authority`  
     A `SID_IDENTIFIER_AUTHORITY` used in relationship to the subauthorities. MSDN has a
     [list of know authorities](https://docs.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-_sid_identifier_authority).
-- `subAuthorities`
+- `subAuthorities`  
     Zero or more subauthorities may be passed in.
 
 ### Variants

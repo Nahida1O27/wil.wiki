@@ -220,13 +220,17 @@ then the value will be `S_OK`.
 
 * It is the caller's responsibility to ensure that the
   collection lifetime extends to the completion of the `for` loop.
-* If you use the `get_range` or `get_range_failfast`
-  functions outside the above pattern,
-  the collection's lifetime must be at least as long as the
-  use of the iterators you obtain from `get_range`.
-* Do not use `get_range_nothrow` outside the above pattern.
-  The iterators produced by `get_range_nothrow` support
-  range-based for loops, but nothing else.
+* The collection's lifetime must encompass the
+  use of the iterators you obtain from the `get_range` functions.
+* The iterators obtained from `get_range` and `get_range_failfast`
+  are
+  [bidirectional iterators](https://en.cppreference.com/w/cpp/named_req/BidirectionalIterator)
+  which also support constant-time bidirectional advance.
+* The iterators obtained from `get_range_nothrow` function
+  are
+  [input iterators](https://en.cppreference.com/w/cpp/named_req/InputIterator)
+  which also support constant-time bidirectional advance.
+  However, only one iterator may be dereferenced.
 
 ```cpp
 extern Microsoft::WRL::ComPtr<IVector<T>> GetCollection();

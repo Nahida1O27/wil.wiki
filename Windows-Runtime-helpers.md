@@ -254,10 +254,10 @@ auto range = wil::get_range(collection.Get());
 auto it = std::lower_bound(range.begin(), range.end(), value);
 
 // WRONG! The iterators produced by get_range_nothrow
-// are not general-purpose.
+// are not forward iterators.
 auto collection = GetCollection();
 auto range = wil::get_range_nothrow(collection.Get());
-auto it = std::lower_bound(range.begin(), range.end(), value);
+auto it = std::adjacent_find(range.begin(), range.end());
 ```
 
 # Windows Runtime asynchronous operations

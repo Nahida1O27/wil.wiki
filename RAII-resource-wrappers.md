@@ -881,11 +881,19 @@ interface:
 
 ``` cpp
 unique_process_information process;
-CreateProcessW(..., CREATE_SUSPENDED, ..., &process);
+THROW_IF_WIN32_BOOL_FALSE(CreateProcessW(..., CREATE_SUSPENDED, ..., &process));
 THROW_IF_WIN32_BOOL_FALSE(ResumeThread(process.hThread));
 THROW_LAST_ERROR_IF_FALSE(WaitForSingleObject(process.hProcess, INFINITE) == WAIT_OBJECT_0);
+
+// reset_and_addressof() closes the handles before returning the address.
+THROW_IF_WIN32_BOOL_FALSE(CreateProcessW(..., &process.reset_and_addressof()));
+
 // process.hThread and process.hProcess will be closed when the process variable goes out of scope
 ```
+
+Note that we used the `reset_and_addressof()` method
+to free the previous contents before passing it to a function
+that writes new contents.
 
 By default, unique\_struct initializes the structure using ZeroMemory.
 If the structure needs non-zero invalid state (such as a cbSize value

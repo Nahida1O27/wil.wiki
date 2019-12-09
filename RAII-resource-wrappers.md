@@ -344,7 +344,7 @@ request.
 | `unique_bcrypt_secret`               | `BCRYPT_SECRET_HANDLE`  | `BCryptDestroySecret`                                   |                                 |
 | `unique_bstr`                        | `BSTR`                  | `SysFreeString`                                         |                                 |
 | `unique_cert_chain_context`          | `PCCERT_CHAIN_CONTEXT`  | `CertFreeCertificateChain`                              |                                 |
-| `unique_cert_context`                | `PCCERT_CONTEXT`        | `CertFreeCertificateContext`                            |                                 |
+| `unique_cert_context`                | `PCCERT_CONTEXT`        | `CertFreeCertificateContext`                            | `cert_context_t` methods available. |
 | `unique_com_class_object_cookie`     | `DWORD`                 | `CoRevokeClassObject`                                   |                                 |
 | `unique_cotaskmem`                   | `void*`                 | `CoTaskMemFree`                                         |                                 |
 | `unique_cotaskmem_ansistring`        | `PSTR`                  | `CoTaskMemFree`                                         |                                 |
@@ -475,33 +475,23 @@ Notes on particular types above:
     state, while `unique_hfile` is for file handles where
     `INVALID_HANDLE_VALUE` is the null state.
 
-<!-- end list -->
-
   - For threadpool handles, the plain, unqualified name cancels on
     destruction, the `_nocancel` suffix waits on destruction, and the
     `_nowait` suffix neither cancels nor waits.
-
-<!-- end list -->
 
   - A more idiomatic name for `unique_any_psid` might be
     `unique_hlocal_sid`, as it frees the SID with `LocalFree`tand there
     is nothing about SIDs that requires them to be allocated with
     `LocalAlloc`.
 
-<!-- end list -->
-
   - `unique_event` has a lightweight variant `wil::slim_event`. See
     below for details.
-
-<!-- end list -->
 
   - `unique_hdc` frees the DC with `DeleteDC`, `unique_hdc_window` frees
     the DC with `ReleaseDC` (and the window handle is available from the
     `hwnd` member), and `unique_hdc_paint` frees the DC with `EndPaint`
     (and the window and `PAINTSTRUCT` are available in the `hwnd` and
     `ps` members).
-
-<!-- end list -->
 
   - `unique_wdf_spin_lock` and `unique_wdf_wait_lock` provide lock methods that
     return RAII lock guard objects that automatically release the lock when they

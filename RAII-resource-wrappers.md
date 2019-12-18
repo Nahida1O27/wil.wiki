@@ -476,7 +476,8 @@ Notes on particular types above:
     `INVALID_HANDLE_VALUE` is the null state.
 
   - For threadpool handles, the plain, unqualified name cancels on
-    destruction, the `_nocancel` suffix waits on destruction, and the
+    destruction and waits for any outstanding callback to complete,
+    the `_nocancel` suffix waits on destruction, and the
     `_nowait` suffix neither cancels nor waits.
 
   - A more idiomatic name for `unique_any_psid` might be

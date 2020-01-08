@@ -1743,6 +1743,7 @@ typical needs of dealing with a mutex. There are three variants that can
 be chosen based upon the error handling style the calling code desires.
 
 ``` cpp
+// Create an empty unique_mutex.
 wil::unique_mutex m1;           // [failures throw]
 wil::unique_mutex_nothrow m2;   // [failures return HRESULTs]
 wil::unique_mutex_failfast m3;  // [failures terminate]
@@ -1765,6 +1766,15 @@ m1.open(L"MyMutexName");
 if (m1.try_create(L"MyMutexName")) {}
 if (m1.try_open(L"MyMutexName")) {}
 ```
+
+**Caution**: The constructor for `unique_mutex` is unusual in
+that passing a string creates a new mutex, behavior that is normally
+the responsibility of a `make_unique_xxx`-style function.
+The expression `unique_mutex(nullptr)` creates an empty
+`unique_mutex`, rather than a `unique_mutex` containing an
+freshly-created anonymous mutex. If you want the latter,
+use `unique_mutex((wchar_t*)nullptr)` or (better) explicitly
+call the `create()` method.
 
 When dealing with mutex handles outside of `unique_mutex`, WIL defines
 some simple methods to emulate the same RAII patterns:

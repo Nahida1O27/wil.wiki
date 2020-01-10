@@ -110,6 +110,18 @@ or `unique_cotaskmem_string`, and the `str_raw_ptr` will unwrap the
 `unique_ptr` to the inner object (`HSTRING` or `PCWSTR`) and then try to
 get a raw string pointer from the inner object.
 
+## wil::string\_get\_not\_null
+
+This helper function returns the string wrapped by the smart
+pointer type, or the empty string `L""` if the smart pointer is empty.
+In other words, it converts `nullptr` to `L""`.
+
+``` cpp
+PCWSTR string_get_not_null(anything);
+```
+
+The `anything` can be anything that has a `get()` method which returns a `PWSTR` or `PCWSTR`.
+
 ## wil::str\_concat
 
 These functions take any number of strings and concatenates them.

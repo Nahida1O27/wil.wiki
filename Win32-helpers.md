@@ -50,3 +50,35 @@ The file time helpers are in the `wil::filetime` namespace.
 
 * `FILETIME get_system_time()`
     - Returns the system time as a `FILETIME`.
+
+## Functions returning variable-sized strings
+
+Many Win32 functions return a variable-sized string into a caller-provided buffer. The `AdaptFixedSizeToAllocatedResult` template function implements the common pattern of requesting the string into a buffer, retrying with a larger buffer if needed.
+
+```cpp
+template<typename string-type, size_t stackBufferLength = 256>
+HRESULT AdaptFixedSizeToAllocatedResult(string_type& result, wistd::function<HRESULT(PWSTR, size_t, size_t*)> callback);
+```
+
+Calls the `callback` repeatedly with larger and larger buffers until it is able to produce the desired string. The buffer is then returned in the form of a `string_type`. Returns a COM error code on failure, in which case the `result` is left unchanged.
+
+* `string_type` can be any type supported by [[string_maker]].
+* `stackBufferLength` is the size of the stack buffer used by the initial query. Choose a value that is likely to be sufficient for most use cases, since that provides the shorter path where no retry is needed. 
+* `callback` retrieves the return into the provided buffer and returns the actual or required size. It is usually passed as a lambda.
+
+```cpp
+HRESULT callback(PWSTR value, size_t valueLength, size_t* valueLengthNeededWithNul);
+```
+
+* `value` is a pointer to a buffer to be filled.
+* `valueLength` is the size of the buffer, including the space for the null terminator.
+* `valueLengthNeededWithNul` receives the required size of the buffer, including the space for the null terminator.
+
+If the callback is able to read the entire string, then `valueLengthNeededWithNul` receives the exact size of the result string (including the null terminator), and the callback returns `S_OK`.
+
+If the callback is not able to read the entire string due to the buffer being too small, then `valueLengthNeededWithNul` receives the size of the buffer to be used for the next iteration, and the callback returns `S_OK`. Most of the time, the Win32 function you are wrapping will give you a suggested size for the next iteration. Otherwise, you may need to use a heuristic, like `(std::max)(40, valueLength * 2)`, but taking care to avoid integer overflow.
+
+If the callback is unable to read the string, then it returns a COM error code. The value in `valueLengthNeededWithNul` is not used.
+
+**Note**: The parameters used by `AdaptFixedSizeToAllocatedResult` do not follow the usual naming convention that `Length` is the length without the null terminator, and `Size` is the size including the null terminator. For that we apologize.
+

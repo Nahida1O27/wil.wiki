@@ -168,3 +168,7 @@ auto fullName = wil::str_printf_failfast<wil::unique_cotaskmem_string>(L"%ls %ls
 wil::unique_cotaskmem_string fullName;
 RETURN_IF_FAILED(wil::str_printf_nothrow(fullName, L"%ls %ls", firstName.get(), lastName.get()));
 ```
+
+## See also
+
+* [[Functions returning variable-sized strings|Win32 helpers#functions-returning-variable-sized-strings]]

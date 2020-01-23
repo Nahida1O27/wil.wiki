@@ -82,3 +82,93 @@ If the callback is unable to obtain the string at all, then it returns a COM err
 
 **Note**: The parameters used by `AdaptFixedSizeToAllocatedResult` do not follow the usual naming convention that `Length` is the length without the null terminator, and `Size` is the size including the null terminator. For that we apologize.
 
+## Predefined adapters for functions that return variable-length strings
+
+There is always a nonthrowing version of the adapter which returns an `HRESULT`. There is often also a throwing version that returns the resulting string.
+
+```cpp
+template<typename string_type, size_t stackBufferLength = 256>
+HRESULT ExpandEnvironmentStringsW(_In_ PCWSTR input, string_type& result) WI_NOEXCEPT;
+
+template<typename string_type = wil::unique_cotaskmem_string, size_t stackBufferLength = 256>
+string_type ExpandEnvironmentStringsW(_In_ PCWSTR input);
+```
+
+Wrapper around `ExpandEnvironmentStringsW(input, buffer, bufferSize)`.
+
+```cpp
+template<typename string_type, size_t stackBufferLength = 256>
+HRESULT SearchPathW(_In_opt_ PCWSTR path, _In_ PCWSTR fileName, _In_opt_ PCWSTR extension, string_type& result) WI_NOEXCEPT;
+
+template<typename string_type = unique_cotaskmem_string, size_t stackBufferLength = 256>
+string_type TrySearchPathW(_In_opt_ PCWSTR path, _In_ PCWSTR fileName, PCWSTR _In_opt_ extension);
+```
+
+Wrapper around `SearchPathW(path, fileName, extension, bufferSize, buffer, nullptr)`.
+
+The `TrySearchPathW` version treats `ERROR_FILE_NOT_FOUND` as a success and produces an empty string.
+
+```cpp
+template<typename string_type, size_t stackBufferLength = 256>
+HRESULT QueryFullProcessImageNameW(HANDLE processHandle, _In_ DWORD flags, string_type& result) WI_NOEXCEPT;
+```
+
+Wrapper around `QueryFullProcessImageNameW(processHandle, flags, buffer, &bufferSize)`.
+
+```cpp
+template<typename string_type>
+HRESULT GetEnvironmentVariableW(_In_ PCWSTR key, string_type& result) WI_NOEXCEPT;
+
+template<typename string_type = unique_cotaskmem_string>
+string_type GetEnvironmentVariableW(_In_ PCWSTR key);
+
+template<typename string_type>
+HRESULT TryGetEnvironmentVariableW(_In_ PCWSTR key, string_type& result) WI_NOEXCEPT;
+
+template<typename string_type = unique_cotaskmem_string>
+string_type TryGetEnvironmentVariableW(_In_ PCWSTR key);
+```
+
+Wrapper around `GetEnvironmentVariableW(key, buffer, bufferSize)`.
+
+The `TryGetEnvironmentVariableW` version treats `ERROR_ENVVAR_NOT_FOUND` as a success and produces an empty string.
+
+```cpp
+template<typename string_type, size_t initialBufferLength = 128>
+HRESULT GetModuleFileNameExW(_In_opt_ HANDLE process, _In_opt_ HMODULE module, string_type& path);
+
+template <typename string_type = unique_cotaskmem_string>
+string_type GetModuleFileNameExW(HANDLE process, HMODULE module);
+
+```
+
+Wrapper around `GetModuleFileNameExW(process, module, buffer, bufferSize)`.
+
+```cpp
+template<typename string_type, size_t initialBufferLength = 128>
+HRESULT GetModuleFileNameW(HMODULE module, string_type& path);
+
+template<typename string_type = unique_cotaskmem_string>
+string_type GetModuleFileNameW(HMODULE module);
+
+template<typename string_type = unique_cotaskmem_string>
+string_type GetModuleFileNameW(HMODULE module);
+```
+
+Wrapper around `GetModuleFileNameExW(nullptr, module, buffer, bufferSize)`.
+
+```cpp
+template<typename string_type, size_t stackBufferLength = 256>
+HRESULT GetSystemDirectoryW(string_type& result) WI_NOEXCEPT;
+```
+
+Wrapper around `GetSystemDirectoryW(buffer, bufferSize)`.
+
+## Other helper functions
+
+```
+template<typename string_type, size_t stackBufferLength = 256>
+HRESULT ExpandEnvAndSearchPath(_In_ PCWSTR input, string_type& result) WI_NOEXCEPT;
+```
+
+Combination of `ExpandEnvironmentStringsW` followed by `SearchPathW`.

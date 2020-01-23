@@ -141,12 +141,7 @@ Remarks:
   - You must pass at least one string. Null pointers are permitted and
     treated the same as an empty string.
   - The `string_type` can be anything supported by
-    `wil::details::string_maker`. In practice, this means that it can be
-      - `unique_process_heap_string`
-      - `unique_hlocal_string`
-      - `unique_hglobal_string`
-      - `unique_cotaskmem_string`
-      - `std::wstring` (requires `stl.h`)
+    [[string_maker]].
 
 ## wil::str\_printf
 

@@ -64,7 +64,7 @@ Calls the `callback` repeatedly with larger and larger buffers until it is able 
 
 * `string_type` can be any type supported by [[string_maker]].
 * `stackBufferLength` is the size of the stack buffer used by the initial query. Choose a value that is likely to be sufficient for most use cases, since that provides the shorter execution path where no retry is needed. 
-* `callback` retrieves the return into the provided buffer and returns the actual or required size. It is usually passed as a lambda.
+* `callback` retrieves the string into the provided buffer and returns the actual or required size. It is usually passed as a lambda.
 
 ```cpp
 HRESULT callback(PWSTR value, size_t valueLength, size_t* valueLengthNeededWithNul);

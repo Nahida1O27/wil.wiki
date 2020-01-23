@@ -63,7 +63,7 @@ HRESULT AdaptFixedSizeToAllocatedResult(string_type& result, wistd::function<HRE
 Calls the `callback` repeatedly with larger and larger buffers until it is able to produce the desired string. The buffer is then returned in the form of a `string_type`. Returns a COM error code on failure, in which case the `result` is left unchanged.
 
 * `string_type` can be any type supported by [[string_maker]].
-* `stackBufferLength` is the size of the stack buffer used by the initial query. Choose a value that is likely to be sufficient for most use cases, since that provides the shorter path where no retry is needed. 
+* `stackBufferLength` is the size of the stack buffer used by the initial query. Choose a value that is likely to be sufficient for most use cases, since that provides the shorter execution path where no retry is needed. 
 * `callback` retrieves the return into the provided buffer and returns the actual or required size. It is usually passed as a lambda.
 
 ```cpp
@@ -78,7 +78,7 @@ If the callback is able to read the entire string, then `valueLengthNeededWithNu
 
 If the callback is not able to read the entire string due to the buffer being too small, then `valueLengthNeededWithNul` receives the size of the buffer to be used for the next iteration, and the callback returns `S_OK`. Most of the time, the Win32 function you are wrapping will give you a suggested size for the next iteration. Otherwise, you may need to use a heuristic, like `(std::max)(40, valueLength * 2)`, but taking care to avoid integer overflow.
 
-If the callback is unable to read the string, then it returns a COM error code. The value in `valueLengthNeededWithNul` is not used.
+If the callback is unable to obtain the string at all, then it returns a COM error code, which is propagated as the return value from `AdaptFixedSizeToAllocatedResult`. In this case, the value in `valueLengthNeededWithNul` is not used.
 
 **Note**: The parameters used by `AdaptFixedSizeToAllocatedResult` do not follow the usual naming convention that `Length` is the length without the null terminator, and `Size` is the size including the null terminator. For that we apologize.
 

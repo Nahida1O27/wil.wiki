@@ -164,6 +164,87 @@ HRESULT GetSystemDirectoryW(string_type& result) WI_NOEXCEPT;
 
 Wrapper around `GetSystemDirectoryW(buffer, bufferSize)`.
 
+## One-time initialization
+
+The one-time-initialization helper function performs an action the first time it is called, and does nothing on subsequent calls.
+
+```cpp
+template<typename T>
+HRESULT init_once_nothrow(_Inout_ INIT_ONCE& initOnce, T func, _Out_opt_ bool* callerCompleted = nullptr) WI_NOEXCEPT;
+```
+
+* `initOnce` is an `INIT_ONCE` structure that records whether initialization has already occurred.
+* `func` is a functor which should have an `HRESULT operator()` method.
+* `callerCompleted` is an optional parameter. If provided, it is set to `true` if the `func` was invoked successfully, and `false` if the `func` was not invoked at all or if its invocation failed.
+
+If `func` returns a COM failure code, then that failure code is the return value of `init_once_nothrow` and the `initOnce` remains uninitialized. A subsequent call to `init_one_nothrow` with the same `initOnce` will attempt the initialization again.
+
+Example:
+
+```cpp
+INIT_ONCE g_init{};
+ComPtr<IFoo> g_foo;
+
+HRESULT MyMethod()
+{
+    bool winner = false;
+    RETURN_IF_FAILED(wil::init_once_nothrow(g_init, []
+    {
+        ComPtr<IFoo> foo;
+        RETURN_IF_FAILED(::CoCreateInstance(..., IID_PPV_ARGS(&foo));
+        RETURN_IF_FAILED(foo->Startup());
+        g_foo = foo;
+    }, &winner);
+    if (winner)
+    {
+        RETURN_IF_FAILED(g_foo->Another());
+    }
+    return S_OK;
+}
+```
+
+See [InitOnceExecuteOnce on MSDN](https://docs.microsoft.com/windows/desktop/api/synchapi/nf-synchapi-initonceexecuteonce) for more details.
+
+```cpp
+template<typename T> bool init_once_failfast(_Inout_  INIT_ONCE& initOnce, T&& func) WI_NOEXCEPT;
+```
+
+The `_failfast` version returns the `callerCompleted` value and fails fast if the initialization function fails.
+
+
+```cpp
+template<typename T> bool init_once(_Inout_  INIT_ONCE& initOnce, T func);
+```
+
+For the exception-based version, the `func` should have a `void operator()`, which reports failure by throwing an exception.
+
+Example:
+
+```cpp
+INIT_ONCE g_init{};
+ComPtr<IFoo> g_foo;
+void MyMethod()
+{
+    bool winner = wil::init_once(g_init, []
+    {
+        ComPtr<IFoo> foo;
+        THROW_IF_FAILED(::CoCreateInstance(..., IID_PPV_ARGS(&foo));
+        THROW_IF_FAILED(foo->Startup());
+        g_foo = foo;
+    });
+    if (winner)
+    {
+        THROW_IF_FAILED(g_foo->Another());
+    }
+}
+```
+
+```cpp
+bool init_once_initialized(_Inout_  INIT_ONCE& initOnce) WI_NOEXCEPT;
+```
+
+Returns `true` if the `initOnce` structure has finished a successful initialization.
+
 ## Other helper functions
 
 ```
@@ -172,3 +253,25 @@ HRESULT ExpandEnvAndSearchPath(_In_ PCWSTR input, string_type& result) WI_NOEXCE
 ```
 
 Combination of `ExpandEnvironmentStringsW` followed by `SearchPathW`.
+
+```cpp
+HINSTANCE GetModuleInstanceHandle();
+```
+
+Returns a handle to the current module. This uses the `__ImageBase` special linker symbol.
+
+```cpp
+auto GetProcAddressByFunctionDeclaration(hinst, FunctionName)
+```
+
+The `GetProcAddressByFunctionDeclaration` macro provides type safety for `GetProcAddress` by casting the return value to match the function prototype of the provided function.
+
+Example:
+
+```
+auto sendMail = GetProcAddressByFunctionDeclaration(hinstMAPI, MAPISendMailW);
+if (sendMail)
+{
+    sendMail(0, 0, pmm, MAPI_USE_DEFAULT, 0);
+}
+

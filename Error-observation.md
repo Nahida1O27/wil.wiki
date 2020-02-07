@@ -8,7 +8,7 @@ A failure is considered "unique" if has a different error code from the previous
 
 The `ThreadFailureCache` is movable but not copyable. See details below for move semantics.
 
-**Warning**: The `ThreadFailureCache` relies upon its destructor to clean up per-thread state. If the destructor is bypassed (for example, due to a handled structure exception), the per-thread state points to stack structures that no longer exist, and the code will probably crash in mysterious ways.
+**Warning**: The `ThreadFailureCache` relies upon its destructor to clean up per-thread state. If the destructor is bypassed (for example, due to a handled structured exception), the per-thread state points to stack structures that no longer exist, and the code will probably crash in mysterious ways.
 
 ### Constructors
 

@@ -122,3 +122,4 @@ As a result, leak detection tools may generate false positives.
 * The memory is intentionally leaked if the process shuts down
   while there are still active WIL clients.
 
+See [[Internals Local data]] for implementation details.

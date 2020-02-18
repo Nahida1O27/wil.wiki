@@ -18,7 +18,7 @@ All string length constants are in the `wil` namespace and have type `size_t`.
 | `max_path_length` | 259 | Maximum length of a `MAX_PATH` path. Does not include terminating null. |
 | `max_extended_path_length` | 32743 | Maximum length of an extended path. Does not include terminating null. |
 | `guid_string_buffer_length` | 39 | Size of buffer to hold a GUID string, including enclosing curly braces and terminating null. |
-| `guid_string_length` | 39 | Length of a GUID string, including enclosing curly braces but not the terminating null. |
+| `guid_string_length` | 38 | Length of a GUID string, including enclosing curly braces but not the terminating null. |
 
 The unusual value for `max_extended_path_length` comes from the system limit of `0x7FFF` minus 24, where 24 is the length of the `\Device\HardDiskVolume#` prefix. If the path refers to the 10th through 99th hard disk volume, then the prefix grows to 25 characters, and the corresponding maximum length decreases by one.
 

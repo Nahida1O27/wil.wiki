@@ -142,7 +142,6 @@ Remarks:
     treated the same as an empty string.
   - The `string_type` can be anything supported by
     [[string_maker]].
-  - If a string is present in the input buffer, the remaining strings are appended to it.
 
 ## wil::str\_printf
 

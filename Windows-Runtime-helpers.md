@@ -195,7 +195,8 @@ to iterate over Windows Runtime collections.
 | `get_range_failfast` | Fail fast   |
 
 C++/WinRT does not require an adapter.
-Range-based for loops are supported over C++/WinRT collections.
+Range-based for loops are natively supported over C++/WinRT collections
+(anything that supports `Windows.Foundation.IIterable<T>`).
 
 See [[Ad-hoc range helpers]] for other iterator helpers.
 

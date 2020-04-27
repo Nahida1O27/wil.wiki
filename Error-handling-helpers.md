@@ -432,6 +432,38 @@ HRESULT Something()
 }
 ```
 
+#### Other control flow patterns for errors
+
+Do not create macros like `BREAK_IF_FAILED` or `CONTINUE_IF_FAILED`. Write the error handling behavior explicitly:
+
+```cpp
+// Fiddle the knobs on all owners that exist.
+for (auto& item : items)
+{
+    Owner owner;
+    IF (FAILED_LOG(item.GetOwner(&owner))
+    {
+        continue;
+    }
+    RETURN_IF_FAILED(owner.FiddleKnob());
+}
+```
+
+The `continue` statement is itself problematic, because people may put code at the end of the loop, not realizing that it may be skipped. Consider this alternative:
+
+```cpp
+// Fiddle the knobs on all item owners that exist.
+for (auto& item : items)
+{
+    Owner owner;
+    IF (SUCCEEDED_LOG(item.GetOwner(&owner))
+    {
+        RETURN_IF_FAILED(owner.FiddleKnob());
+    }
+}
+```
+(Another problem with a macro named `CONTINUE_IF_FAILED` is that it could be confused with the normal English sense of the word "continue" meaning "proceed normally".)
+
 ### Fail fast based error handling
 
 The `FAIL_FAST_XXXX` macros eventually utilize a call to the

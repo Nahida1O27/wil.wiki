@@ -268,10 +268,10 @@ The `GetProcAddressByFunctionDeclaration` macro provides type safety for `GetPro
 
 Example:
 
-```
+```cpp
 auto sendMail = GetProcAddressByFunctionDeclaration(hinstMAPI, MAPISendMailW);
 if (sendMail)
 {
     sendMail(0, 0, pmm, MAPI_USE_DEFAULT, 0);
 }
-
+```

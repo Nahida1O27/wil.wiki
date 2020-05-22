@@ -1226,7 +1226,9 @@ auto monitor = wil::ThreadFailureCallback([](wil::FailureInfo const &failure) no
 ```
 
 Use `wil::SetResultLoggingCallback` to set a _single process-wide_ callback function
-that WIL will call before outputting each log message:
+that WIL will call before outputting each log message; if you're writing the
+top-level code of an application, you might place a call to your preferred
+logging library here.
 
 ```cpp
 // Print every log message to standard error until SetResultLoggingCallback()
@@ -1368,11 +1370,11 @@ auto monitor = wil::ThreadFailureCallback([this](wil::FailureInfo const & /*fail
 });
 ```
 
-The code above puts clean-up logic within this callback.
+The code above puts clean-up logic within the callback.
 This will miss both suppressed errors and errors originating from
 sources other than WIL error handling helpers (`Platform::Exception^`
 for example). It also means that anyone who disables logging may unintentionally
-create a circular reference bug by silencing this callback.
+create a circular reference bug by silencing the callback.
 
 In this particular example, it would be better to clean up via
 [scope_exit](RAII-resource-wrappers#wilscope_exit):
@@ -1392,4 +1394,4 @@ monitor.release();
 ```
 
 at the end of the function to prevent making the call when successful.
-Success is deterministic -- the failure callback is not.
+Success is deterministic; the failure callback is not.

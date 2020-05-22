@@ -13,17 +13,23 @@ and C++/CX. The goals are to:
 
 ## Usage
 
-The WIL error handling helpers library is usable
-by any user-mode C++ code-base through relative inclusion of
-[`result.h`](https://github.com/Microsoft/wil/tree/master/include/wil/result.h).
+To use WIL error handling helpers, add [`wil/result.h`](
+https://github.com/Microsoft/wil/blob/master/include/wil/result.h)
+to your C++ sources:
 
 ``` cpp
 #include <wil/result.h>
 ```
 
 The macros referenced below are defined in
-[`result_macros.h`](https://github.com/Microsoft/wil/blob/master/include/wil/result_macros.h),
+[`wil/result_macros.h`](https://github.com/Microsoft/wil/blob/master/include/wil/result_macros.h),
 which is also included in `result.h`.
+
+By default, WIL error handling helpers aren't aware of C++/WinRT's
+exception types, and will default to fail-fast messages for these
+exceptions. You can fix this by including [`wil/cppwinrt.h`](
+https://github.com/microsoft/wil/blob/master/include/wil/cppwinrt.h)
+before including any C++/WinRT header files in your source file.
 
 ## Error handling techniques
 
@@ -962,11 +968,13 @@ WIL's exception barriers (including the `CATCH_RETURN()` macro above)
 catch ALL exceptions, log them, and convert them to an HRESULT.
 Supported exception types are:
 
-  - `Platform::Exception^` (the given HRESULT)
-  - `wil::ResultException` (the given HRESULT)
-  - `std::bad_alloc` (E\_OUTOFMEMORY)
+  - `Platform::Exception^` with the exception's HRESULT
+  - `wil::ResultException` with the exception's HRESULT
+  - `std::bad_alloc` with E\_OUTOFMEMORY
   - `std::exception` derived exception
-    (HRESULT\_FROM\_WIN32(ERROR\_UNHANDLED\_EXCEPTION))
+    with HRESULT\_FROM\_WIN32(ERROR\_UNHANDLED\_EXCEPTION) == 0x8007023e
+  - C++/WinRT exception with the exception's HRESULT
+    (only if `wil/cppwinrt.h` is included before any C++/WinRT header files)
 
 Any unsupported exception type that does not itself derive from
 std::exception will fail-fast. These are typically the result of

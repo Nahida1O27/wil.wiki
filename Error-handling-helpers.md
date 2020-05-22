@@ -8,7 +8,7 @@ and C++/CX. The goals are to:
     HRESULT, NTSTATUS, and BOOL)
   - Enable exception barrier patterns to allow exception-based and
     return-code based code to coexist
-  - Generate telemetry automatically as a byproduct of error handling
+  - Generate log messages automatically as a byproduct of error handling
     patterns
 
 ## Usage
@@ -18,7 +18,7 @@ by any user-mode C++ code-base through relative inclusion of
 [`result.h`](https://github.com/Microsoft/wil/tree/master/include/wil/result.h).
 
 ``` cpp
-#include <wil\Result.h>
+#include <wil/result.h>
 ```
 
 The macros referenced below are defined in
@@ -69,7 +69,7 @@ FAIL_FAST_IF_FAILED(DoWork());
 
 For non-critical failures, in the event code is unable to propagate an
 exception or error code to its caller, rather than ignoring the error,
-it can be logged for discovery through telemetry in this way:
+it can be logged in this way:
 
 ``` cpp
 LOG_IF_FAILED(DoWork());
@@ -164,17 +164,18 @@ to accommodate existing code that violates this rule.
 #### C++/CX considerations
 
 One issue that's specific to C++/CX is that the error code contract for
-a CX ABI method is <Platform::Exception>^. Only std::bad\_alloc is
-handled and automatically converted to <Platform::Exception>^ by the CX
+a method implementing a UWP or other Windows Runtime API
+is `Platform::Exception^`. Only std::bad\_alloc is
+handled and automatically converted to `Platform::Exception^` by the CX
 generated code.
 
 The C++/CX generated wrappers normally fail fast an unknown exception
 type. To instead properly handle, report and propagate the errors within
-CX code, you need to "normalize" the exception type to
-<Platform::Exception>^ at CX ABI boundaries.
+C++/CX code, you need to "normalize" the exception type to
+`Platform::Exception^` when crossing from C++/CX through the WinRT ABI boundary.
 
 WIL provides these normalization barriers that will catch and convert to
-<Platform::Exception>^:
+`Platform::Exception^`:
 
 ``` cpp
 size_t CxAbiExceptionBasedFunction(IBarMaker* barMaker) try
@@ -958,8 +959,8 @@ CATCH_RETURN();
 ```
 
 WIL's exception barriers (including the `CATCH_RETURN()` macro above)
-catch ALL exceptions, log them to any configured telemetry (console by
-default), and convert them to an HRESULT. Supported exception types are:
+catch ALL exceptions, log them, and convert them to an HRESULT.
+Supported exception types are:
 
   - `Platform::Exception^` (the given HRESULT)
   - `wil::ResultException` (the given HRESULT)
@@ -997,7 +998,7 @@ When using function-level CATCH\_LOG after a destructor, prefer
 end of its scope in these cases.
 
 At times, it may be advantageous to first examine an error for some
-purpose prior to allowing the exception guard to log telemetry and
+purpose prior to allowing the exception guard to log a message and
 return the proper result. For these purposes, there are separate macros
 that allow dealing with exceptions which have already been caught (when
 you are in a catch block):
@@ -1084,7 +1085,7 @@ HRESULT ErrorCodeBasedFunction() noexcept
 This pattern, though, can be overridden with the 'Debug' suffix
 (ResultFromExceptionDebug) to provide a conditional fail-fast for
 certain exception type to help with discovery of errors. For example,
-the following example will report telemetry and convert allocation
+the following example will log a message and convert allocation
 errors or errors thrown with WIL to an HRESULT, but will use the same
 structured exception handling insertion to fail-fast any other exception
 type:
@@ -1106,12 +1107,13 @@ identifying the source of problematic unknown exceptions.
 ### Remapping exception codes
 
 By default, WIL has visibility into the error codes for std::bad\_alloc
-and any error codes generated through use of a WIL macro or
+and any error codes generated through use of a WIL macro or C++/CX's 
 <Platform::Exception>^. WIL also handles std::exception based errors
 generically, remapping them into
-HRESULT\_FROM\_WIN32(ERROR\_UNHANDLED\_EXCEPTION). Though they are
-lumped into a single error code, WIL does preserve the exception's
-`what()` string through generated telemetry to help identify the actual
+HRESULT\_FROM\_WIN32(ERROR\_UNHANDLED\_EXCEPTION) (0x8007023e).
+Though std::exception exceptions are
+lumped into a single error code, WIL does preserve their
+`what()` string in the log message to help identify the actual
 exception type and problem.
 
 It's not strictly recommended as it creates a DLL-based dependency, but
@@ -1149,6 +1151,104 @@ BOOL WINAPI DllMain(HANDLE, DWORD dwReason, LPVOID)
     }
     return 1;
 }
+```
+
+## Logger defaults and customization
+
+The error handling helpers split log messages into 2 groups:
+
+- "telemetry" messages
+- non-"telemetry" messages
+
+(What is the distinction between telemetry and non-telemetry? This needs to be added.)
+
+The terminology comes from the original Windows-internal version of WIL,
+which sends telemetry messages to Windows' built-in telemetry uploader.
+
+In the current open-source WIL, both telemetry and non-telemetry messages
+are written to the debugger output with [`OutputDebugString`](
+https://docs.microsoft.com/en-us/windows/win32/api/debugapi/nf-debugapi-outputdebugstringw)
+if a user-mode debugger is attached to the app process,
+and ignored otherwise.
+
+So if you have a program like this:
+
+```cpp
+// Example only, not necessarily adhering to recommended practices.
+#include <exception>
+#include <Windows.h>
+#include "wil/result.h"
+
+void BlowUp() try
+{
+    throw std::exception{ "Too bad!" };
+} CATCH_LOG()
+
+int main()
+{
+    LOG_HR(E_UNEXPECTED);
+    BlowUp();
+}
+```
+
+then when you run it under a debugger you will see
+WIL log messages like these:
+
+```
+X:\scratch.cpp(12)\scratch.exe!00073551: (caller: 00074A6C) LogHr(1) tid(4ac0) 8000FFFF Catastrophic failure
+X:\scratch.cpp(8)\scratch.exe!00073512: (caller: 00073559) LogHr(2) tid(4ac0) 8007023E {Application Error}
+The exception %s (0x    Msg:[std::exception: Too bad!] 
+```
+
+### Customization with callbacks
+
+You can add to the default logging behavior in limited ways
+by registering callback functions with WIL, but be careful:
+[don't write code in these callback functions
+ that affects your code's logic](#do-not-depend-on-logging-callbacks-for-awareness-of-errors).
+
+Use `wil::ThreadFailureCallback` to add a _thread-local_ callback function
+that WIL will call before outputting each error handling helper log message.
+You can register as many callbacks as you like with ThreadFailureCallback;
+each call to ThreadFailureCallback returns an RAII object that will
+automatically unregister the callback when it goes out of scope.
+
+```cpp
+auto monitor = wil::ThreadFailureCallback([](wil::FailureInfo const &failure)
+{
+    constexpr int failureLimit = 100;
+    if (failure.failureId > failureLimit)
+    {
+         // This module (.dll or .exe) has failed too many times.
+         // Better tell someone, quick!
+    }
+});
+```
+
+Use `wil::SetResultLoggingCallback` to set a _single process-wide_ callback function
+that WIL will call before outputting each log message:
+
+```cpp
+// Print every log message to standard error until SetResultLoggingCallback()
+// is called with a different callback.
+wil::SetResultLoggingCallback([](wil::FailureInfo const &failure) noexcept
+{
+    constexpr std::size_t sizeOfDebugStringWithNul = 2048;
+
+    wchar_t debugString[sizeOfDebugStringWithNul];
+    wil::GetFailureLogString(debugString, sizeOfDebugStringWithNul, failure);
+    std::fputws(debugString, stderr);
+});
+```
+
+`wil::SetResultTelemetryFallback` is similar to SetResultLoggingCallback,
+but is only for telemetry messages:
+
+```cpp
+wil::SetResultLoggingCallback([](bool alreadyReportedToTelemetry, wil::FailureInfo const &failure) noexcept
+{
+    // ...
+});
 ```
 
 ## Usage issues
@@ -1250,35 +1350,32 @@ public:
 };
 ```
 
-### Do not depend upon wil::ThreadFailureCallback for awareness of errors
+### Do not depend on logging callbacks for awareness of errors
 
-Avoid use of wil::ThreadFailureCallback for any code that depends upon
-deterministically understanding whether a failure has happened or not.
+Avoid using wil::ThreadFailureCallback, wil::SetResultLoggingCallback,
+or wil::SetResultTelemetryFallback for any code that needs to
+deterministically understand whether a failure has happened or not.
 
-For example, avoid doing this:
+For example, do not do this:
 
 ``` cpp
 // Clean up on failure, otherwise we leak (circular reference).
 auto monitor = wil::ThreadFailureCallback([this](wil::FailureInfo const & /*failure*/)
 {
-    ReportFailureToCustomLog(failure); // Good, intended use
+    ReportFailureToCustomLog(failure);   // Good, intended use
     BreakCircularReferencesAndCleanUp(); // Bad, don't do this
     return false;
 });
 ```
 
-ThreadFailureCallback informs clients about errors that WIL has
-visibility into so they can do things like send errors to a custom
-logging stream during a particular codepath.
-
-The code above is putting error clean-up logic within this callback.
+The code above puts clean-up logic within this callback.
 This will miss both suppressed errors and errors originating from
-sources that are not WIL (Platform::Exception^ for example). It also
-means that any dev that disables the telemetry may unintentionally
+sources other than WIL error handling helpers (`Platform::Exception^`
+for example). It also means that anyone who disables logging may unintentionally
 create a circular reference bug by silencing this callback.
 
 In this particular example, it would be better to clean up via
-[[scope_exit|RAII resource wrappers#wilscope_exit]]:
+[scope_exit](RAII-resource-wrappers#wilscope_exit):
 
 ``` cpp
 // Clean up on failure, otherwise we leak (circular reference).

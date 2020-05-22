@@ -1214,7 +1214,7 @@ each call to ThreadFailureCallback returns an RAII object that will
 automatically unregister the callback when it goes out of scope.
 
 ```cpp
-auto monitor = wil::ThreadFailureCallback([](wil::FailureInfo const &failure)
+auto monitor = wil::ThreadFailureCallback([](wil::FailureInfo const &failure) noexcept
 {
     constexpr int failureLimit = 100;
     if (failure.failureId > failureLimit)
@@ -1360,7 +1360,7 @@ For example, do not do this:
 
 ``` cpp
 // Clean up on failure, otherwise we leak (circular reference).
-auto monitor = wil::ThreadFailureCallback([this](wil::FailureInfo const & /*failure*/)
+auto monitor = wil::ThreadFailureCallback([this](wil::FailureInfo const & /*failure*/) noexcept
 {
     ReportFailureToCustomLog(failure);   // Good, intended use
     BreakCircularReferencesAndCleanUp(); // Bad, don't do this

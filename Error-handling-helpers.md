@@ -30,6 +30,8 @@ exception types, and will default to fail-fast messages for these
 exceptions. You can fix this by including [`wil/cppwinrt.h`](
 https://github.com/microsoft/wil/blob/master/include/wil/cppwinrt.h)
 before including any C++/WinRT header files in your source file.
+This will also turn on other integrations between [WIL and
+C++/WinRT together](WIL-and-C---WinRT-together).
 
 ## Error handling techniques
 
@@ -1248,6 +1250,7 @@ wil::SetResultLoggingCallback([](wil::FailureInfo const &failure) noexcept
     wchar_t debugString[sizeOfDebugStringWithNul];
     wil::GetFailureLogString(debugString, sizeOfDebugStringWithNul, failure);
     std::fputws(debugString, stderr);
+    std::fputwc(L'\n', stderr);
 });
 ```
 
@@ -1366,7 +1369,7 @@ Avoid using wil::ThreadFailureCallback, wil::SetResultLoggingCallback,
 or wil::SetResultTelemetryFallback for any code that needs to
 deterministically understand whether a failure has happened or not.
 
-For example, do not do this:
+For example, don't do this:
 
 ``` cpp
 // Clean up on failure, otherwise we leak (circular reference).

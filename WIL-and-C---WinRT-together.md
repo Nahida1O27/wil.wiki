@@ -3,7 +3,8 @@ are largely independent complements to each other, but they can integrate
 at a few points.
 
 To take advantage of WIL's integration with C++/WinRT, include
-`wil/cppwinrt.h`, the WIL header file for C++/WinRT integration,
+[`wil/cppwinrt.h`](https://github.com/microsoft/wil/blob/master/include/wil/cppwinrt.h),
+the WIL header file for C++/WinRT integration,
 _before_ any C++/WinRT header files:
 
 ```cpp

@@ -1063,7 +1063,7 @@ exception types. This stops execution at the point of the exception origination,
 the `throw` statement.
 
 For failures that can't be reproduce under the debugger the fail fast, and debug
-exception guards convert exceptions into fail fast at the origin of the error, instead
+exception guards, convert exceptions into fail fast at the origin of the error, instead
 of the location of where it is caught after the stack has unwound.
 This is implemented using structured exception handling. 
 

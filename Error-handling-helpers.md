@@ -15,7 +15,7 @@ and C++/CX. The goals are to:
 
 To use WIL error handling helpers, add [`wil/result.h`](
 https://github.com/Microsoft/wil/blob/master/include/wil/result.h)
-to your C++ sources:
+to your C++ source file:
 
 ``` cpp
 #include <wil/result.h>
@@ -25,11 +25,23 @@ The macros referenced below are defined in
 [`wil/result_macros.h`](https://github.com/Microsoft/wil/blob/master/include/wil/result_macros.h),
 which is also included in `result.h`.
 
+### Integrating with C++ WinRT
+
 By default, WIL error handling helpers aren't aware of C++/WinRT's
-exception types, and will default to fail-fast messages for these
-exceptions. You can fix this by including [`wil/cppwinrt.h`](
+exception types. WIL defaults to fail-fast messages for exception types
+it doesn't know about, which is rarely what you want for C++/WinRT exceptions.
+
+You can fix this by including [`wil/cppwinrt.h`](
 https://github.com/microsoft/wil/blob/master/include/wil/cppwinrt.h)
-before including any C++/WinRT header files in your source file.
+_before_ including any C++/WinRT header files in your source file:
+
+```cpp
+#include <wil/cppwinrt.h> // must be before the first C++ WinRT header
+#include <wil/result.h>
+
+#incldue <winrt/windows.foundation.h>
+```
+
 This will also turn on other integrations between [WIL and
 C++/WinRT together](WIL-and-C---WinRT-together).
 
@@ -1416,17 +1428,3 @@ monitor.release();
 
 at the end of the function to prevent making the call when successful.
 Success is deterministic; the failure callback is not.
-
-## Integrating with C++ WinRT
-[C++ WinRT](https://github.com/microsoft/cppwinrt) uses an exception type that, by default, 
-wil is not aware of. 
-
-Wil converts unknown exceptions into a fail fast, generally not what you want.
-
-To enable integration of the C++ WinRT and wil exceptions `#include <wil/cppwinrt.h>` in your C++ WinRT project before including any C++ WinRT headers.
-
-```cpp
-#include <wil/cppwinrt.h> // must be before the first C++ WinRT header
-
-#incldue <winrt/windows.foundation.h>
-```

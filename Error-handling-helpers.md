@@ -27,7 +27,7 @@ which is also included in `result.h`.
 
 ### Integrating with C++ WinRT
 
-By default, WIL error handling helpers aren't aware of C++/WinRT's
+By default, WIL error handling helpers aren't aware of [C++/WinRT](https://docs.microsoft.com/en-us/windows/uwp/cpp-and-winrt-apis/)'s
 exception types. WIL defaults to fail-fast messages for exception types
 it doesn't know about, which is rarely what you want for C++/WinRT exceptions.
 

@@ -1052,24 +1052,29 @@ catch(...) /* `...` is the catch-all handler */
 
 ### Function based guards
 
-WIL provides function-based exception guards, also known as exception barriers.
-Though not generally recommended over traditional `try`/`catch`, as they do not
-optimize well and provide more boilerplate to step through when
-debugging, guards enable **diagnosing difficult to reproduce failures**.
+WIL provides function-based exception guards, also known as exception barriers,
+for diagnosing failures which are difficult to reproduce.
 
 Typically, exception origination is diagnosed using a debugger, enabling
 the option to break on the first chance stage of exception dispatch for specific
-exception types. This stops execution at the point of the exception origination,
-the `throw` statement.
+exception types. This stops execution at the point the exception is thrown
+(the exception's "origin"),
+rather than when it is handled.
 
-For failures that can't be reproduce under the debugger the fail fast, and debug
-exception guards, convert exceptions into fail fast at the origin of the error, instead
+For failures that can't be reproduce under the debugger, the fail fast and debug
+exception guards convert exceptions into fail-fast at the origin of the exception, instead
 of the location of where it is caught after the stack has unwound.
-This is implemented using structured exception handling. 
+This is implemented using structured exception handling.
 
-This technique is often used during development and is removed once the issue
-has been resolved. But there cases where exceptions are not tolerated so
-this can be used in shipping code too.
+In general, you should use traditional `try`/`catch` because it optimizes better
+and reduces boilerplate to step through when debugging,
+but these function-based guards assist in
+diagnosing failures which are difficult to reproduce.
+
+Function-based guards are
+often used during development and are removed once the issue
+has been resolved. But there cases where exceptions are not tolerated,
+in which case you may also find it used in release code.
 
 ``` cpp
 void MustNotFail() noexcept

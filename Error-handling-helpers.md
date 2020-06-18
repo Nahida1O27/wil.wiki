@@ -39,7 +39,7 @@ _before_ including any C++/WinRT header files in your source file:
 #include <wil/cppwinrt.h> // must be before the first C++ WinRT header
 #include <wil/result.h>
 
-#incldue <winrt/windows.foundation.h>
+#include <winrt/windows.foundation.h>
 ```
 
 This will also turn on other integrations between [WIL and

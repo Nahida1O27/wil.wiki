@@ -1052,16 +1052,24 @@ catch(...) /* `...` is the catch-all handler */
 
 ### Function based guards
 
-WIL also makes several function-based exception guards available. Though
-not generally recommended over traditional try/catch (they do not
-optimize as well and provide more boilerplate to step through when
-debugging) these guards do provide some unique capabilities that can aid
-debugging and discovery of issues.
+WIL provides function-based exception guards, also known as exception barriers.
+Though not generally recommended over traditional `try`/`catch`, as they do not
+optimize well and provide more boilerplate to step through when
+debugging, guards enable **diagnosing difficult to reproduce failures**.
 
-The first capability worth mentioning is the guard's ability to used
-structured exception handling to fail fast at the point an exception is
-thrown (rather than at the location it's caught after the stack has
-unwound). This is very useful when converting an exception to fail-fast:
+Typically, exception origination is diagnosed using a debugger, enabling
+the option to break on the first chance stage of exception dispatch for specific
+exception types. This stops execution at the point of the exception origination,
+the `throw` statement.
+
+For failures that can't be reproduce under the debugger an exception guard 
+converts exceptions into a fail fast at the origin of the error, instead
+of the location of where it is caught after the stack has unwound.
+This is implemented using structured exception handling. 
+
+This technique is often used during development and is removed once the issue
+has been resolved. But there cases where exceptions are not tolerated so
+this can be used in shipping code too.
 
 ``` cpp
 void MustNotFail() noexcept
@@ -1078,8 +1086,8 @@ This has a clear advantage in diagnosis over a try/CATCH\_FAIL\_FAST as
 it will terminate at the point the exception is thrown, rather than at
 the point of the CATCH\_FAIL\_FAST.
 
-Similarly, you can also use a function-based exception guard to convert
-exceptions to HRESULTs as follows:
+Similarly, you can also use a function-based guard to convert exceptions
+to HRESULTs as follows:
 
 ``` cpp
 HRESULT ErrorCodeBasedFunction() noexcept
@@ -1092,13 +1100,11 @@ HRESULT ErrorCodeBasedFunction() noexcept
 }
 ```
 
-This pattern, though, can be overridden with the 'Debug' suffix
-(ResultFromExceptionDebug) to provide a conditional fail-fast for
-certain exception type to help with discovery of errors. For example,
-the following example will log a message and convert allocation
-errors or errors thrown with WIL to an HRESULT, but will use the same
-structured exception handling insertion to fail-fast any other exception
-type:
+`wil::ResultFromExceptionDebug()` provides a conditional fail-fast for
+certain exception types. For example, the following example will log a 
+message and convert allocation errors or errors thrown with WIL to an HRESULT, 
+but will use the same structured exception handling insertion to fail-fast 
+any other exception type:
 
 ``` cpp
 HRESULT ErrorCodeBasedFunction() noexcept
@@ -1111,8 +1117,7 @@ HRESULT ErrorCodeBasedFunction() noexcept
 }
 ```
 
-This kind of pattern can be very useful to insert to help ease
-identifying the source of problematic unknown exceptions.
+This is useful for identifying the source of **specific** hard to reproduce exceptions.
 
 ### Remapping exception codes
 

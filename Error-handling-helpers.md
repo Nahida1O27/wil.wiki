@@ -1411,3 +1411,17 @@ monitor.release();
 
 at the end of the function to prevent making the call when successful.
 Success is deterministic; the failure callback is not.
+
+## Integrating with C++ WinRT
+[C++ WinRT](https://github.com/microsoft/cppwinrt) uses an exception type that, by default, 
+wil is not aware of. 
+
+Wil converts unknown exceptions into a fail fast, generally not what you want.
+
+To enable integration of the C++ WinRT and wil exceptions `#include <wil/cppwinrt.h>` in your C++ WinRT project before including any C++ WinRT headers.
+
+```cpp
+#include <wil/cppwinrt.h> // must be before the first C++ WinRT header
+
+#incldue <winrt/windows.foundation.h>
+```

@@ -1099,8 +1099,18 @@ void MustNotFail() noexcept
 }
 ```
 
-This has a clear advantage in diagnosis over a try/CATCH\_FAIL\_FAST as
-it will terminate at the point the exception is thrown, rather than at
+An alternative is to use a `noexcept` façade.
+
+``` cpp
+    [&]() noexcept 
+    {
+        // Use of libraries or function calls that may throw
+        // exceptions...
+    }();
+```
+
+These methods have a clear advantage in diagnosis over a try/CATCH\_FAIL\_FAST as
+they will terminate at the point the exception is thrown, rather than at
 the point of the CATCH\_FAIL\_FAST.
 
 Similarly, you can also use a function-based guard to convert exceptions

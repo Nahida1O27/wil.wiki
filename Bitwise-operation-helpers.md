@@ -85,6 +85,7 @@ enum class DaysOfWeek
     Friday    = 0x0020,
     Saturday  = 0x0040,
 };
+DEFINE_ENUM_FLAG_OPERATORS(DaysOfWeek);
 
 extern DaysOfWeek GetAvailableDays();
 

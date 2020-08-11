@@ -1,11 +1,19 @@
-In the [`wil/winrt.h`](https://github.com/microsoft/wil/blob/master/include/wil/winrt.h) header file,
+In the [`wil/winrt.h`](https://github.com/microsoft/wil/blob/master/include/wil/winrt.h) and [`wil/wrl.h`](https://github.com/microsoft/wil/blob/master/include/wil/winrt.h) header files,
 [[WIL|Home]] provides helpers to facilitate consumption of Windows Runtime APIs
-at the ABI (unprojected) layer.
+at the ABI (unprojected) layer:
 
-These helpers have been superseded by the
-[C++/WinRT](https://docs.microsoft.com/windows/uwp/cpp-and-winrt-apis/) projection.
-You should prefer C++/WinRT in new code, perhaps along with
-[[WIL's integration with C++/WinRT|WIL and C   WinRT together]].
+```c++
+#include <wil/winrt.h>
+#include <wil/wrl.h>
+```
+
+These helpers work well together with the smart pointers and other [[WinRT and COM wrappers]] in
+[`wil/com.h`](https://github.com/microsoft/wil/blob/master/include/wil/com.h).
+
+> **Note:** These helpers have been superseded by the
+> [C++/WinRT](https://docs.microsoft.com/windows/uwp/cpp-and-winrt-apis/) projection.
+> You should prefer C++/WinRT in new code, perhaps along with
+> [[WIL's integration with C++/WinRT|WIL and C   WinRT together]].
 
 # Windows Runtime DateTime
 

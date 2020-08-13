@@ -1088,8 +1088,19 @@ often used during development and are removed once the issue
 has been resolved. But there cases where exceptions are not tolerated,
 in which case you may also find it used in release code.
 
+Note that `noexcept` will produce the same result and since that is a language feature is now preferred over these guards.
+
 ``` cpp
 void MustNotFail() noexcept
+{
+    // Use of libraries or function calls that may throw
+    // exceptions...
+}
+```
+
+
+``` cpp
+void MustNotFail()
 {
     wil::FailFastException(WI_DIAGNOSTICS_INFO, [&]()
     {
@@ -1099,7 +1110,7 @@ void MustNotFail() noexcept
 }
 ```
 
-This has a clear advantage in diagnosis over a try/CATCH\_FAIL\_FAST as
+The code above has a clear advantage in diagnosis over a try/CATCH\_FAIL\_FAST as
 it will terminate at the point the exception is thrown, rather than at
 the point of the CATCH\_FAIL\_FAST.
 

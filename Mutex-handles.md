@@ -47,3 +47,6 @@ some simple methods to emulate the same RAII patterns:
 // Release the mutex when the returned value goes out of scope
 auto releaseOnExit = wil::ReleaseMutex_scope_exit(handle);
 ```
+
+## See also
+* [[Waiting on kernel objects]]

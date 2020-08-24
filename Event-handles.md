@@ -114,3 +114,5 @@ specialized instance of the
 [[unique\_any class|RAII resource wrappers#wilunique_any]],
 allowing operations such as `reset()` to release the subscription.
 
+## See also
+* [[Waiting on kernel objects]]

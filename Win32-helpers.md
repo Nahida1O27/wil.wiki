@@ -247,7 +247,7 @@ Returns `true` if the `initOnce` structure has finished a successful initializat
 
 ## Other helper functions
 
-```
+```cpp
 template<typename string_type, size_t stackBufferLength = 256>
 HRESULT ExpandEnvAndSearchPath(_In_ PCWSTR input, string_type& result) WI_NOEXCEPT;
 ```

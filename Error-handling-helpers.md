@@ -1198,28 +1198,15 @@ BOOL WINAPI DllMain(HANDLE, DWORD dwReason, LPVOID)
 
 ## Logger defaults and customization
 
-The error handling helpers split log messages into 2 groups:
-
-- "telemetry" messages
-- non-"telemetry" messages
-
-(What is the distinction between telemetry and non-telemetry? This needs to be added.)
-
-The terminology comes from the original Windows-internal version of WIL,
-which sends telemetry messages to Windows' built-in telemetry uploader.
-
-In the current open-source WIL, both telemetry and non-telemetry messages
-are written to the debugger output with [`OutputDebugString`](
+By default, the open-source version of WIL will log messages from the error handling errors
+using [`OutputDebugString`](
 https://docs.microsoft.com/en-us/windows/win32/api/debugapi/nf-debugapi-outputdebugstringw)
-if a user-mode debugger is attached to the app process,
-and ignored otherwise.
+if a user-mode debugger is attached to the app process, and ignore them otherwise.
 
 So if you have a program like this:
 
 ```cpp
-// Example only, not necessarily adhering to recommended practices.
 #include <exception>
-#include <Windows.h>
 #include "wil/result.h"
 
 void BlowUp() try
@@ -1234,14 +1221,15 @@ int main()
 }
 ```
 
-then when you run it under a debugger you will see
-WIL log messages like these:
+then when you run it under a debugger you will see WIL log messages like these:
 
 ```
 X:\scratch.cpp(12)\scratch.exe!00073551: (caller: 00074A6C) LogHr(1) tid(4ac0) 8000FFFF Catastrophic failure
 X:\scratch.cpp(8)\scratch.exe!00073512: (caller: 00073559) LogHr(2) tid(4ac0) 8007023E {Application Error}
 The exception %s (0x    Msg:[std::exception: Too bad!] 
 ```
+
+but when you run it without a debugger, you won't see any output at all.
 
 ### Customization with callbacks
 
@@ -1250,52 +1238,64 @@ by registering callback functions with WIL, but be careful:
 [don't write code in these callback functions
  that affects your code's logic](#do-not-depend-on-logging-callbacks-for-awareness-of-errors).
 
-Use `wil::ThreadFailureCallback` to add a _thread-local_ callback function
-that WIL will call before outputting each error handling helper log message.
-You can register as many callbacks as you like with ThreadFailureCallback;
-each call to ThreadFailureCallback returns an RAII object that will
-automatically unregister the callback when it goes out of scope.
+Use `wil::SetResultLoggingCallback` to set a _process-wide_ callback function
+that WIL will call before outputting each log message from the error handling helpers.
+If you're writing the top-level code of an application, you might place a call to your
+preferred logging library here.
 
-```cpp
-auto monitor = wil::ThreadFailureCallback([](wil::FailureInfo const &failure) noexcept
-{
-    constexpr int failureLimit = 100;
-    if (failure.failureId > failureLimit)
-    {
-         // This module (.dll or .exe) has failed too many times.
-         // Better tell someone, quick!
-    }
-});
-```
-
-Use `wil::SetResultLoggingCallback` to set a _single process-wide_ callback function
-that WIL will call before outputting each log message; if you're writing the
-top-level code of an application, you might place a call to your preferred
-logging library here.
+A second call to `SetResultLoggingCallback` will overwrite the callback given
+in the previous call.
 
 ```cpp
 // Print every log message to standard error until SetResultLoggingCallback()
 // is called with a different callback.
 wil::SetResultLoggingCallback([](wil::FailureInfo const &failure) noexcept
 {
-    constexpr std::size_t sizeOfDebugStringWithNul = 2048;
+    constexpr std::size_t sizeOfLogMessageWithNul = 2048;
 
-    wchar_t debugString[sizeOfDebugStringWithNul];
-    wil::GetFailureLogString(debugString, sizeOfDebugStringWithNul, failure);
-    std::fputws(debugString, stderr);
-    std::fputwc(L'\n', stderr);
+    wchar_t logMessage[sizeOfLogMessageWithNul];
+    wil::GetFailureLogString(logMessage, sizeOfLogMessageWithNul, failure);
+    std::fputws(logMessage, stderr);
 });
 ```
 
-`wil::SetResultTelemetryFallback` is similar to SetResultLoggingCallback,
-but is only for telemetry messages:
+If your app has a component that uploads reliability metrics, analytics, or telemetry,
+consider using `wil::SetResultTelemetryFallback` to set a second process-wide callback function
+that WIL will call to send its failure messages to this telemetry client.
+
+This callback is syntactically similar to the one taken by `SetResultLoggingCallback`, 
+except that the `SetResultTelemetryFallback` one also takes a `alreadyReported` parameter to tell
+whether the message has already been sent up to telemetry via a previously registered
+`ThreadFailureCallback` (see below).
+
+A second call to `SetResultTelemetryFallback` will overwrite the callback given
+in the previous call. However, `SetResultTelemetryFallback` and `SetResultLoggingCallback`
+callbacks can coexist.
 
 ```cpp
-wil::SetResultLoggingCallback([](bool alreadyReportedToTelemetry, wil::FailureInfo const &failure) noexcept
+wil::SetResultTelemetryFallback([](bool alreadyReportedToTelemetry, wil::FailureInfo const &failure) noexcept
 {
     // ...
 });
 ```
+
+Finally, use `wil::ThreadFailureCallback` to add a _thread-local_ callback function
+that WIL will call before outputting each error handling helper log message.
+You can register as many callbacks as you like with `ThreadFailureCallback`, and they 
+_all_ will run;
+each call to `ThreadFailureCallback` returns an RAII object that will
+automatically unregister the callback when it goes out of scope.
+
+```cpp
+auto monitor = wil::ThreadFailureCallback([](wil::FailureInfo const &failure) noexcept
+{
+    bool didReportToTelemetry{};
+    // ...
+    // update didReportToTelemetry if the failure was already sent to the telemetry client
+    return didReportToTelemetry;
+});
+```
+
 
 ## Usage issues
 
@@ -1398,8 +1398,8 @@ public:
 
 ### Do not depend on logging callbacks for awareness of errors
 
-Avoid using wil::ThreadFailureCallback, wil::SetResultLoggingCallback,
-or wil::SetResultTelemetryFallback for any code that needs to
+Avoid using [`wil::ThreadFailureCallback`, `wil::SetResultLoggingCallback`,
+or `wil::SetResultTelemetryFallback`](customization-with-callbacks) for any code that needs to
 deterministically understand whether a failure has happened or not.
 
 For example, don't do this:

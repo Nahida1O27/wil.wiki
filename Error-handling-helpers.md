@@ -1399,7 +1399,7 @@ public:
 ### Do not depend on logging callbacks for awareness of errors
 
 Avoid using [`wil::ThreadFailureCallback`, `wil::SetResultLoggingCallback`,
-or `wil::SetResultTelemetryFallback`](customization-with-callbacks) for any code that needs to
+or `wil::SetResultTelemetryFallback`](#customization-with-callbacks) for any code that needs to
 deterministically understand whether a failure has happened or not.
 
 For example, don't do this:

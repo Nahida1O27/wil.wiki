@@ -2,7 +2,7 @@ The [[WIL|Home]] error logging and observation helpers allow you to observe the 
 
 ## How errors are logged and handled by default
 
-By default, WIL will log reported errors using [`OutputDebugString`](https://docs.microsoft.com/en-us/windows/win32/api/debugapi/nf-debugapi-outputdebugstringw) if a user-mode debugger is attached to the app process, but do nothing with them otherwise.
+By default, WIL will log failures using [`OutputDebugString`](https://docs.microsoft.com/en-us/windows/win32/api/debugapi/nf-debugapi-outputdebugstringw) if a user-mode debugger is attached to the application process, but do nothing with them otherwise.
 
 So if you have a program like this:
 
@@ -39,12 +39,19 @@ You can add to the default logging behavior by registering callback functions wi
 ### SetResultLoggingCallback
 
 Use `wil::SetResultLoggingCallback` to set a _process-wide_ callback function
-that WIL will call before outputting each log message from the error handling helpers.
+that WIL will call each time it logs a failure. The callback returns void and
+takes a single `wil::FailureInfo` parameter that describes the failure being logged.
+
 If you're writing the top-level code of an application, you might place a call to your
-preferred logging library here.
+preferred logging library in the `SetResultLoggingCallback` callback function.
+For this purpose, you can use `wil::GetFailureLogString` to compose a default
+log message string. (Note that the `GetFailureLogString` string contains
+newlines in the middle and at the end.)
 
 A second call to `SetResultLoggingCallback` will overwrite the callback given
 in the previous call.
+
+#### Example
 
 ```cpp
 // Print every log message to standard error until SetResultLoggingCallback()
@@ -62,7 +69,7 @@ wil::SetResultLoggingCallback([](wil::FailureInfo const &failure) noexcept
 ### SetResultTelemetryFallback
 
 If your app has a component that uploads reliability metrics, analytics, or telemetry,
-consider using `wil::SetResultTelemetryFallback` to set a second process-wide callback function
+consider using `wil::SetResultTelemetryFallback` to set a process-wide callback function
 that WIL will call to send its failure messages to this telemetry client.
 
 This callback is syntactically similar to the one taken by `SetResultLoggingCallback`, 
@@ -73,6 +80,8 @@ whether the message has already been sent up to telemetry via a previously regis
 A second call to `SetResultTelemetryFallback` will overwrite the callback given
 in the previous call. However, `SetResultTelemetryFallback` and `SetResultLoggingCallback`
 callbacks can coexist.
+
+#### Example
 
 ```cpp
 wil::SetResultTelemetryFallback([](bool alreadyReportedToTelemetry, wil::FailureInfo const &failure) noexcept
@@ -90,12 +99,18 @@ _all_ will run;
 each call to `ThreadFailureCallback` returns an RAII object that will
 automatically unregister the callback when it goes out of scope.
 
+#### Example
+
 ```cpp
 auto monitor = wil::ThreadFailureCallback([](wil::FailureInfo const &failure) noexcept
 {
     bool didReportToTelemetry = false;
     // ...
-    // set didReportToTelemetry to true if we send the failure to the telemetry client
+
+    // Set didReportToTelemetry to true if we've sent the failure to the telemetry client.
+    // If at least one ThreadFailureCallback callback returns true,
+    // then a true alreadyReportedToTelemetry flag will be passed to the
+    // SetResultTelemetryFallback callback.
     return didReportToTelemetry;
 });
 ```

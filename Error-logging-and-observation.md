@@ -93,9 +93,9 @@ automatically unregister the callback when it goes out of scope.
 ```cpp
 auto monitor = wil::ThreadFailureCallback([](wil::FailureInfo const &failure) noexcept
 {
-    bool didReportToTelemetry{};
+    bool didReportToTelemetry = false;
     // ...
-    // update didReportToTelemetry if the failure was already sent to the telemetry client
+    // set didReportToTelemetry to true if we send the failure to the telemetry client
     return didReportToTelemetry;
 });
 ```

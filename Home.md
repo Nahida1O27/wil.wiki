@@ -155,7 +155,7 @@ counterparts over `wistd`.
 
 ### MACROS
 
-WIL prefixes macros with the `WI_` prefix to help ensure that it's
+WIL prefixes macros with the `WI_` prefix to help ensure that its
 macros don't have name collisions with other similarly named constructs.
 Example:
 

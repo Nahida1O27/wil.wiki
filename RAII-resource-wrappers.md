@@ -18,7 +18,7 @@ The resource wrappers library is usable by any user-mode C++ code
 through relative inclusion of Resource.h.
 
 ``` cpp
-#include <wil\Resource.h>
+#include <wil/resource.h>
 ```
 
 Note that Resource.h defines wrappers **only for types that have been

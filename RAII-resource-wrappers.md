@@ -31,7 +31,7 @@ including Resource.h.
 
 ``` cpp
 #include <WinINet.h>
-#include <wil\Resource.h>
+#include <wil/resource.h>
 ```
 
 It is safe to include Resource.h multiple times. Each time will define

@@ -76,7 +76,7 @@ exception on failure by wrapping this in the following manner:
 THROW_IF_FAILED(DoWork());
 ```
 
-A caller whom itself is using HRESULT return codes for error handling
+A caller who itself is using HRESULT return codes for error handling
 should propagate the error to its caller:
 
 ``` cpp

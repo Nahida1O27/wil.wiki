@@ -46,3 +46,12 @@ KeInitializeSpinLock(&spinLock2);
 auto lockGuard1 = wil::acquire_kspin_lock(&spinLock1);
 auto lockGuard2 = wil::acquire_kspin_lock_at_dpc(&spinLock2);
 ```
+
+## Gotchas
+
+### Lock guard object
+
+There are some gotchas in the use of the lock guard object
+returned by the `acquire()` method and the
+`acquire_kspin_lock_xxx` functions.
+See [[Lock guard object]] for details.

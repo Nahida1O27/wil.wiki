@@ -10,7 +10,7 @@ These lock guard objects are distinct but follow the same pattern.
 The lock guard objects are movable:
 * The moved-to object unlocks any object it had been responsible for.
 * The moved-to object assumes responsibility to unlock the object that was previously the responsibility of the moved-from object.
-* The moved-from object is no longer responsible for unlocking any object .
+* The moved-from object is no longer responsible for unlocking any object.
 
 `lock_guard.reset()` unlocks the object immediately. The lock guard is no longer responsible for the object .
 
@@ -20,4 +20,4 @@ The lock guard objects are movable:
 
 ## Gotcha
 
-Despite its name, the `release()` method does not unlock the object (commonly known as "releasing the lock"). The name is inherited from `unique_any`, where `release()` means "abandon control of the object, and return it, so you can transfer control to somebody else."
+Despite its name, the `release()` method does not unlock the object, commonly known as "releasing the lock". The name is inherited from `unique_ptr`, where `release()` means "release ownership of the object, and return it, so you can transfer ownership to somebody else." (The lock guard is roughly a `unique_ptr` with a custom deleter.)

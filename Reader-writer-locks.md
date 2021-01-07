@@ -35,3 +35,13 @@ auto lock = wil::AcquireSRWLockShared(&rwlock);
 auto lock = wil::TryAcquireSRWLockExclusive(&rwlock);
 auto lock = wil::TryAcquireSRWLockShared(&rwlock);
 ```
+
+## Gotchas
+
+### Lock guard object
+
+There are some gotchas in the use of the lock guard object
+returned by the `lock_xxx()` and `try_lock_xxx()` methods, and by
+the `AcquireXxx` and `TryAcquireXxx` functions.
+See [[Lock guard object]] for details.
+

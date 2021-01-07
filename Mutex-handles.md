@@ -31,7 +31,11 @@ if (m1.try_create(L"MyMutexName")) {}
 if (m1.try_open(L"MyMutexName")) {}
 ```
 
-**Caution**: The constructor for `unique_mutex` is unusual in
+## Gotchas
+
+### Constructor
+
+The constructor for `unique_mutex` is unusual in
 that passing a string creates a new mutex, behavior that is normally
 the responsibility of a `make_unique_xxx`-style function.
 The expression `unique_mutex(nullptr)` creates an empty
@@ -47,6 +51,11 @@ some simple methods to emulate the same RAII patterns:
 // Release the mutex when the returned value goes out of scope
 auto releaseOnExit = wil::ReleaseMutex_scope_exit(handle);
 ```
+
+### Lock guard object
+
+There are some gotchas in the use of the lock guard object.
+See [[Lock guard object]] for details.
 
 ## See also
 * [[Waiting on kernel objects]]

@@ -54,7 +54,8 @@ auto releaseOnExit = wil::ReleaseMutex_scope_exit(handle);
 
 ### Lock guard object
 
-There are some gotchas in the use of the lock guard object.
+There are some gotchas in the use of the lock guard object
+returned by the `ReleaseMutex_scope_exit()` and `acquire()` methods.
 See [[Lock guard object]] for details.
 
 ## See also

@@ -35,3 +35,12 @@ auto lock = wil::EnterCriticalSection(&cs);
 auto lock = wil::TryEnterCriticalSection(&cs);
 ```
 
+## Gotchas
+
+### Lock guard object
+
+There are some gotchas in the use of the lock guard object
+returned by the `lock()` and `try_lock()` methods, and by
+the `EnterCriticalSection` and `TryEnterCriticalSection` functions.
+See [[Lock guard object]] for details.
+

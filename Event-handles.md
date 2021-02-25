@@ -33,6 +33,9 @@ e1.create(wil::EventOptions::ManualReset);
 e1.open(L"MyEventName");
 if (e1.try_create(wil::EventOptions::ManualReset, L"MyEventName")) {}
 if (e1.try_open(L"MyEventName")) {}
+
+// close the event handle prior to destruction
+e1.reset();
 ```
 
 Note that the `unique_event` class is purposefully the same size as that
@@ -113,6 +116,10 @@ Note that the watcher object (and `unique_event_watcher` itself) is a
 specialized instance of the
 [[unique\_any class|RAII resource wrappers#wilunique_any]],
 allowing operations such as `reset()` to release the subscription.
+
+## Traps
+
+Two methods have confusingly similar names. The `reset()` method closes the event handle. (This name is consistent with `std::unique_ptr::reset()`.) If you want to reset the event, use the `ResetEvent()` method.
 
 ## See also
 * [[Waiting on kernel objects]]

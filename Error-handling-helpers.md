@@ -1041,7 +1041,7 @@ try
 {
     // code
 }
-catch(...) /* `...` is the catch-all handler */
+catch (...) /* `...` is the catch-all handler */
 {
     // code
     RETURN_CAUGHT_EXCEPTION();
@@ -1056,7 +1056,7 @@ try
 {
     // code
 }
-catch(...) /* `...` is the catch-all handler */
+catch (...) /* `...` is the catch-all handler */
 {
     if (wil::ResultFromCaughtException() == SQLITE_E_CORRUPT)
     {

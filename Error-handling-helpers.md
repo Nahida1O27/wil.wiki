@@ -986,13 +986,17 @@ WIL's exception barriers (including the `CATCH_RETURN()` macro above)
 catch ALL exceptions, log them, and convert them to an HRESULT.
 Supported exception types are:
 
-  - `Platform::Exception^` with the exception's HRESULT
-  - `wil::ResultException` with the exception's HRESULT
-  - `std::bad_alloc` with E\_OUTOFMEMORY
-  - `std::exception` derived exception
-    with HRESULT\_FROM\_WIN32(ERROR\_UNHANDLED\_EXCEPTION) == 0x8007023e
-  - C++/WinRT exception with the exception's HRESULT
-    (only if `wil/cppwinrt.h` is included before any C++/WinRT header files)
+| Exception              | HRESULT                                               | Notes                            |
+|------------------------|-------------------------------------------------------|----------------------------------|
+| `wil::ResultException` | `ex.GetErrorCode()`                                   |                                  |
+| `Platform::Exception^` | `ex->HResult`                                         | If compiling as C++/CX           |
+| `winrt::hresult_error` | `ex.to_abi()`                                         | Must `#include <wil/cppwinrt.h>` |
+| `std::bad_alloc`       | `E_OUTOFMEMORY`                                       |                                  |
+| `std::out_of_range`    | `E_BOUNDS`                                            | Must `#include <wil/cppwinrt.h>` |
+| `std::invalid_argument`| `E_INVALIDARG`                                        | Must `#include <wil/cppwinrt.h>` |
+| `std::exception`       | `HRESULT_FROM_WIN32(`<br>`ERROR_UNHANDLED_EXCEPTION)` |                                  |
+
+If you `#include <wil/cppwinrt.h>`, you must do so before including any C++/WinRT headers.
 
 Any unsupported exception type that does not itself derive from
 std::exception will fail-fast. These are typically the result of

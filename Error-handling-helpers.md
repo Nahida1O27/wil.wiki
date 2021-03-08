@@ -963,6 +963,10 @@ catch (const AbortException& ex)
 }
 ```
 
+If your custom exception types do not derive from `wil::ResultException`,
+see [[Custom exception types|Error handling customization]]
+for further details on how to add support them.
+
 ## Exception Guards
 
 An exception guard (also known as an exception barrier) is a tool to
@@ -997,6 +1001,10 @@ Supported exception types are:
 | `std::exception`       | `HRESULT_FROM_WIN32(`<br>`ERROR_UNHANDLED_EXCEPTION)` |                                  |
 
 If you `#include <wil/cppwinrt.h>`, you must do so before including any C++/WinRT headers.
+
+Clients can add support for additional exception types.
+See [[Custom exception types|Error handling customization]]
+for further details.
 
 Any unsupported exception type that does not itself derive from
 std::exception will fail-fast. These are typically the result of
@@ -1346,3 +1354,8 @@ monitor.release();
 
 at the end of the function to prevent making the call when successful.
 Success is deterministic; the failure callback is not.
+
+## See also
+
+* [[Error handling customization]]
+

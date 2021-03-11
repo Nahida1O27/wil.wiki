@@ -16,7 +16,7 @@ Similar to WIL's
 [[resource wrappers|RAII resource wrappers]], the COM wrappers
 you are expected to use are based off of a template class,
 `wil::com_ptr_t<T>`, which serves as the basis for the WIL COM wrappers.
-You should not need to to instantiate this class directly. Instead, use
+You should not need to instantiate this class directly. Instead, use
 one of the **Aliases** defined below.
 
 ``` cpp

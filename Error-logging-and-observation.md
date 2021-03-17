@@ -66,7 +66,7 @@ race conditions between threads setting and/or calling the callback.
 You can clear a previously set callback by calling `SetResultLoggingCallback(nullptr)`,
 but you cannot change the callback pointer from one non-null value directly to another.
 
-#### Example
+#### SetResultLoggingCallback example
 
 ```cpp
 int main()
@@ -113,7 +113,7 @@ from multiple threads as for `SetResultLoggingCallback`.
 You can call both `SetResultTelemetryFallback` and `SetResultLoggingCallback`
 in your program, and both callbacks will run.
 
-#### Example
+#### SetResultTelemetryFallback example
 
 ```cpp
 wil::SetResultTelemetryFallback([](bool alreadyReportedToTelemetry, wil::FailureInfo const &failure) noexcept
@@ -141,7 +141,7 @@ You can register as many callbacks as you like with `ThreadFailureCallback`, and
 each call to `ThreadFailureCallback` returns an RAII object that will
 automatically unregister the callback when it goes out of scope.
 
-#### Example
+#### ThreadFailureCallback example
 
 ```cpp
 auto monitor = wil::ThreadFailureCallback([](wil::FailureInfo const &failure) noexcept
@@ -157,7 +157,7 @@ auto monitor = wil::ThreadFailureCallback([](wil::FailureInfo const &failure) no
 });
 ```
 
-#### Caveats
+#### ThreadFailureCallback caveats
 
 The `ThreadFailureCallback` must be constructed and destructed on the same thread,
 and it must follow stack-like behavior: The last one constructed on a thread
@@ -203,7 +203,7 @@ You need to allocate your own `wchar_t` buffer to hold the string output by `Get
 
 If you want to change _both_ the debugger output and the result of `GetFailureLogString`, you can use [`SetResultMessageCallback`](Error-handling-customization#custom-error-message-generation).
 
-### Example
+### GetFailureLogString example
 
 See the example for [SetResultLoggingCallback](#setresultloggingcallback).
 
@@ -217,7 +217,7 @@ The `ThreadFailureCache` is movable but not copyable. See details below for move
 
 **Warning**: The `ThreadFailureCache` relies upon its destructor to clean up per-thread state. If the destructor is bypassed (for example, due to a handled structured exception), the per-thread state points to stack structures that no longer exist, and the code will probably crash in mysterious ways.
 
-### Constructors
+### ThreadFailureCache constructors
 
   - `ThreadFailureCache()`  
      Constructs a `ThreadFailureCache` and begins watching for errors. (See `WatchCurrentThread`.)
@@ -231,13 +231,13 @@ The `ThreadFailureCache` is movable but not copyable. See details below for move
 
      The source object's error state is invalid. Do not call `GetFailureInfo` on the old object.
 
-### Destructor
+### ThreadFailureCache destructor
 
   - `~ThreadFailureCache()`  
      If the object was watching for errors, it must be destructed
      from the same thread that called `WatchCurrentThread()`.
 
-### Operators
+### ThreadFailureCache operators
 
   - `ThreadFailureCache&& operator=(ThreadFailureCache&& other)`  
     Move assignment operator transfers the cached failure from the other object.
@@ -246,7 +246,7 @@ The `ThreadFailureCache` is movable but not copyable. See details below for move
 
     The source object's failure information is invalid. Do not call `GetFailureInfo` on the source object.
 
-### Methods
+### ThreadFailureCache methods
 
   - `IgnoreCurrentThread()`  
     Pause watching for errors from the current thread.
@@ -270,7 +270,7 @@ The `ThreadFailureCache` is movable but not copyable. See details below for move
     call `GetFailure()` only from the thread that is watching,
     or when the object is not watching at all.
 
-### Example
+### ThreadFailureCache example
 
 The `ThreadFailureCache` can be used as part of an RAII type
 that tracks a sequence of operations leading to a goal.

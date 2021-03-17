@@ -74,13 +74,13 @@ int main()
   // Print every log message to standard error.
   wil::SetResultLoggingCallback([](wil::FailureInfo const &failure) noexcept
   {
-      constexpr std::size_t sizeOfLogMessageWithNul = 2048;
+    constexpr std::size_t sizeOfLogMessageWithNul = 2048;
 
-      wchar_t logMessage[sizeOfLogMessageWithNul];
-      if (SUCCEEDED(wil::GetFailureLogString(logMessage, sizeOfLogMessageWithNul, failure)))
-      {
-        std::fputws(logMessage, stderr);
-      }
+    wchar_t logMessage[sizeOfLogMessageWithNul];
+    if (SUCCEEDED(wil::GetFailureLogString(logMessage, sizeOfLogMessageWithNul, failure)))
+    {
+      std::fputws(logMessage, stderr);
+    }
   });
 
   // ...
@@ -108,7 +108,7 @@ WIL uses this parameter to tell your callback's code whether the message has alr
 via a previously registered `ThreadFailureCallback` (see below).
 
 The same warnings apply regarding race conditions when calling `SetResultTelemetryFallback`
-from multiple threads as for `SetResultLoggingCallback`
+from multiple threads as for `SetResultLoggingCallback`.
 
 You can call both `SetResultTelemetryFallback` and `SetResultLoggingCallback`
 in your program, and both callbacks will run.
@@ -163,7 +163,7 @@ auto monitor = wil::ThreadFailureCallback([](wil::FailureInfo const &failure) no
 HRESULT wil::GetFailureLogString(PWSTR destBuffer, size_t destBufferSize, wil::FailureInfo const &failure) noexcept;
 ```
 
-`wil::GetFailureLogString` outputs the same error message that WIL would print to the debugger output for the given error as a C null-terminated string. If you've registered callback functions in order to send log messages to your own logger, but you like the string format already used for the debugger output, you can call `GetFailureLogString` to obtain the debugger output string without having to parse the error data structure yourself.
+`wil::GetFailureLogString` outputs the same error message that WIL would print to the debugger output for the given error. If you've registered callback functions in order to send log messages to your own logger, but you like the string format already used for the debugger output, you can call `GetFailureLogString` to obtain the debugger output string without having to parse the error data structure yourself.
 
 You need to allocate your own `wchar_t` buffer to hold the string output by `GetFailureLogString`, and then pass the buffer's size including a space for the null terminator.
 

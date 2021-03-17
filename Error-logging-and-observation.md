@@ -125,12 +125,12 @@ wil::SetResultTelemetryFallback([](bool alreadyReportedToTelemetry, wil::Failure
 ### ThreadFailureCallback
 
 ```cpp
-void wil::ThreadFailureCallback(callback);
+auto wil::ThreadFailureCallback(callback);
 ```
 
 Use `wil::ThreadFailureCallback` to add a _thread-local_ callback function
 that WIL will call before outputting each error handling helper log message.
-The callback should the same as you'd provide to `SetResultLoggingCallback`:
+The callback takes the same form as the one accepted by `SetResultLoggingCallback`:
 
 ```cpp
 void __stdcall CustomLoggingCallback(wil::FailureInfo const& failure) noexcept;
@@ -155,6 +155,40 @@ auto monitor = wil::ThreadFailureCallback([](wil::FailureInfo const &failure) no
     // SetResultTelemetryFallback callback.
     return didReportToTelemetry;
 });
+```
+
+#### Caveats
+
+The `ThreadFailureCallback` must be constructed and destructed on the same thread,
+and it must follow stack-like behavior: The last one constructed on a thread
+must be the first one destructed.
+If you violate this rule, you are likely to crash in
+`ThreadFailureCallbackHolder::GetThreadContext`
+as it tries to walk a corrupted list of callbacks.
+
+Violations of the LIFO rule can occur if an exception occurs that is
+handled by an outer stack frame, and that exception bypasses C++ destructors,
+typically because the exception is not covered
+by the current module's
+[exception handling model](https://docs.microsoft.com/en-us/cpp/build/reference/eh-exception-handling-model?view=msvc-160).
+Examples:
+
+* A structured exception like an access violation occurs
+and is caught by an outer frame. The `/Eha` exception handling
+model detects some but not all of these cases.
+* A C++ exception is thrown from C code and is caught by an outer frame,
+and the module is compiled with `/Ehc` (assume C does not throw exceptions).
+* A C++ exception escapes a function marked `noexcept`
+and is caught by an outer frame. The `/Ehr` exception handling
+model detects and handles this case.
+
+If your module is an RPC server, make sure to use the
+`IGlobalOptions` interface to disable automatic handling
+of structured exceptions:
+
+```cpp
+wil::CoCreateInstance<IGlobalOptions>(CLSID_GlobalOptions)->
+    Set(COMGLB_EXCEPTION_HANDLING, COMGLB_EXCEPTION_DONOT_HANDLE_ANY);
 ```
 
 ## GetFailureLogString - printable log message

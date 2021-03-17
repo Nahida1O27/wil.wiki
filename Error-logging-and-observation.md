@@ -182,7 +182,7 @@ and the module is compiled with `/Ehc` (assume C does not throw exceptions).
 and is caught by an outer frame. The `/Ehr` exception handling
 model detects and handles this case.
 
-If your module is an RPC server, make sure to use the
+If your module is an out-of-process COM server, make sure to use the
 `IGlobalOptions` interface to disable automatic handling
 of structured exceptions:
 

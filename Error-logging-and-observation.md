@@ -56,9 +56,8 @@ void __stdcall CustomLoggingCallback(wil::FailureInfo const& failure) noexcept;
 
 If you're writing the top-level code of an application, you might place a call to your
 preferred logging library in the `SetResultLoggingCallback` callback function.
-For this purpose, you can use `wil::GetFailureLogString` to compose a default
-log message string. (Note that the `GetFailureLogString` string contains
-newlines in the middle and at the end.)
+For this purpose, you can use [`wil::GetFailureLogString`](#getfailurelogstring---printable-log-message) to compose a default
+log message string.
 
 Because `SetResultLoggingCallback` changes process-wide state, you should call it
 only at process startup, not in the middle of normal execution, in order to avoid
@@ -78,8 +77,10 @@ int main()
       constexpr std::size_t sizeOfLogMessageWithNul = 2048;
 
       wchar_t logMessage[sizeOfLogMessageWithNul];
-      wil::GetFailureLogString(logMessage, sizeOfLogMessageWithNul, failure);
-      std::fputws(logMessage, stderr);
+      if (SUCCEEDED(wil::GetFailureLogString(logMessage, sizeOfLogMessageWithNul, failure)))
+      {
+        std::fputws(logMessage, stderr);
+      }
   });
 
   // ...
@@ -155,6 +156,22 @@ auto monitor = wil::ThreadFailureCallback([](wil::FailureInfo const &failure) no
     return didReportToTelemetry;
 });
 ```
+
+## GetFailureLogString - printable log message
+
+```cpp
+HRESULT wil::GetFailureLogString(PWSTR destBuffer, size_t destBufferSize, wil::FailureInfo const &failure) noexcept;
+```
+
+`wil::GetFailureLogString` outputs the same error message that WIL would print to the debugger output for the given error as a C null-terminated string. If you've registered callback functions in order to send log messages to your own logger, but you like the string format already used for the debugger output, you can call `GetFailureLogString` to obtain the debugger output string without having to parse the error data structure yourself.
+
+You need to allocate your own `wchar_t` buffer to hold the string output by `GetFailureLogString`, and then pass the buffer's size including a space for the null terminator.
+
+If you want to change _both_ the debugger output and the result of `GetFailureLogString`, you can use [`SetResultMessageCallback`](Error-handling-customization#custom-error-message-generation).
+
+### Example
+
+See the example for [SetResultLoggingCallback](#setresultloggingcallback).
 
 ## ThreadFailureCache
 

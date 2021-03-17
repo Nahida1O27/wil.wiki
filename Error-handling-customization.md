@@ -1,6 +1,10 @@
 WIL provides a number of facilities for altering its error handling behavior,
 some automatic and some explicit.
 
+A common usage for these features is to add custom error logging behavior;
+see the page on [[error logging and observation]] for more detailed discussion
+of those particular usages with examples.
+
 Unless otherwise noted,
 customizations are intended to be established at module initialization
 before any WIL functions have been called,
@@ -29,6 +33,8 @@ void __stdcall CustomLoggingCallback(wil::FailureInfo const& failure) noexcept;
 **Debugging information only**:
 You can check in the debugger whether a custom result logging callback is enabled
 by inspecting the variable `wil::details::g_pfnLoggingCallback`.
+
+[**Example**](Error-logging-and-observation#example).
 
 ## Custom error message generation
 

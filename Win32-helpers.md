@@ -286,8 +286,7 @@ HKLM\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\<
     WaitForDebuggerPresent=1
 ```
 
-`WaitForDebuggerPresent` is a `REG_DWORD` value, when missing where `0` means "don't wait" (execute normally), 
-`1` means wait for the debugger and continue execution once it is attached. `2` means wait for the debugger, break here once attached.
+`WaitForDebuggerPresent` is a `REG_DWORD` value, when missing or `0` means "don't wait" (execute normally), 
+`1` means wait for the debugger and continue execution once it is attached. `2` means wait for the debugger, break here once attached (useful for setting break points before execution begins).
 
-An optional parameter, when set to `false` causes the code to unconditionally wait for the debugger and not require the registry configuration.
-
+An optional parameter `useRegistryConfiguration`, when set to `false` causes the code to unconditionally wait for the debugger and not require the registry configuration.

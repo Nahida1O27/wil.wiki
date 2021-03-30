@@ -275,3 +275,19 @@ if (sendMail)
     sendMail(0, 0, pmm, MAPI_USE_DEFAULT, 0);
 }
 ```
+
+## Debugging Helpers
+`wil::WaitForDebuggerPresent()` can be used to stream line debugging workflows when the process being debugged is
+not easily launched under the debugger. This includes processes launched by COM, or DLLs loaded in a surrogate process, remote debugging scenarios or processes launched with a special context that the debuggers launch feature can't re-create.
+
+This behavior is controlled by a registry configuration 
+```
+HKLM\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\<process file name>
+    WaitForDebuggerPresent=1
+```
+
+`WaitForDebuggerPresent` is a `REG_DWORD` value, when missing where `0` means "don't wait" (execute normally), 
+`1` means wait for the debugger and continue execution once it is attached. `2` means wait for the debugger, break here once attached.
+
+An optional parameter, when set to `false` causes the code to unconditionally wait for the debugger and not require the registry configuration.
+

@@ -44,7 +44,7 @@ copy-on-write penalties.
 Modes 1 and 2 result in more efficient code but
 require that all code that contributes to the module
 follow the same exception policy.
-Uses these modes were possible,
+Uses these modes where possible,
 preferably mode 1.
 
 If you do not select an exception mode, WIL chooses

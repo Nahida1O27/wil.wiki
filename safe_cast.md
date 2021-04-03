@@ -34,13 +34,13 @@ All functions are defined in the `wil::` namespace.
 
 | Potentially-unsafe conversion | Notes |
 |-------------------------------|-------|
-| `t = safe_cast<T>(val);` | Throws if conversion fails. Must `#define WIL_ENABLE_EXCEPTIONS`. |
+| `t = safe_cast<T>(val);` | Throws if conversion fails. Requires [[exceptions enabled\|Exception policy]]. |
 | `t = safe_cast_failfast<T>(val);` | Fails fast if conversion fails. |
 | `hr = safe_cast_nothrow<T>(val, &t);` | Returns `HRESULT` representing success/failure. |
 
 | Always-safe conversion | Notes |
 |------------------------|-------|
-| `t = safe_cast<T>(val);` | Must `#define WIL_ENABLE_EXCEPTIONS`. 
+| `t = safe_cast<T>(val);` | Requires [[exceptions enabled\|Exception policy]]. |
 | `t = safe_cast_failfast<T>(val);` | |
 | `t = safe_cast_nothrow<T>(val);` | |
 

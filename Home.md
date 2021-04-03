@@ -68,6 +68,9 @@ WIL's exception-based classes and routines are hidden from code that
 does not have exceptions enabled through the `_CPPUNWIND` define which
 is set based on your compiler options.
 
+See [[Exception policy]] for details on enabling or disabling
+WIL's exception-based helpers.
+
 ### Error codes
 
 WIL normalizes on `HRESULT` as its error code currency. Nearly all WIL

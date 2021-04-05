@@ -867,45 +867,6 @@ void OutputDebugSiteChainWatchWindowText(IUnknown* site)
 }
 ```
 
-## Internals
+## See also
 
-The implementation of the `query` and `copy` method families relies upon
-a "query policy" object. The query policy must support the following two
-methods:
-
-  - `static HRESULT query(T* ptr, REFIID riid, void** result)`
-  - `static HRESULT query(T* ptr, TResult** result)`
-
-These methods convert one type of pointer to another. The `ptr` will not
-be null.
-
-In the first overload, the target interface is specified at runtime by
-its interface ID. In the second overload, the target interface is
-specified at compile time as a function template argument.
-Implementations may take advantage of for optimization purposes. For
-example, the `default_query_policy` inspects whether the provided
-pointer is convertible to the result. If so, then it avoids the
-`QueryInterface` call and performs an `AddRef` instead.
-
-There are three query policies currently implemented:
-
-  - `wil::details::agile_query_policy` for `IAgileReference`.
-  - `wil::details::weak_query_policy` for `IWeakReference`.
-  - `wil::details::default_query_policy` for all other COM interfaces.
-
-The `com_ptr_t` uses these types via specialization of the
-`wil::details::query_policy_helper` class template for the specified
-interface. It cannot be manually specified (e.g. via a template argument
-to the `com_ptr_t` type).
-
-Additionally, the various query and copy methods use these tag values to
-force selection of particular
-constructors:
-
-| Tag                               | Purpose                   | What happens                                                                         |
-| --------------------------------- | ------------------------- | ------------------------------------------------------------------------------------ |
-| `wil::details::tag_com_query`     | Construct for `query`     | Throw or fail-fast if the query fails. (Not used by return-code policy.)             |
-| `wil::details::tag_try_com_query` | Construct for `try_query` | Construct empty wrapper if the query fails.                                          |
-| `wil::details::tag_com_copy`      | Construct for `copy`      | Throw or fail-fast if the copy fails. Construct empty wrapper if the source is null. |
-| `wil::details::tag_try_com_copy`  | Construct for `try_copy`  | Construct empty wrapper if the copy fails or the source is null.                     |
-|                                   |                           |                                                                                      |
+* [[WinRT and COM wrappers internals]]

@@ -50,6 +50,13 @@ erroneously reports `true` for an ambiguous conversion.
 This bug has been fixed in MSVC, so `is_com_convertible`
 now returns `false` for ambiguous COM base classes.
 
+This is not an issue in practice because COM interfaces
+cannot have multiple base classes. Implementations can
+have multiple base classes, but it is proper to reject
+the ambiguous conversion in that case, because there is
+no way to say "Give me a pointer to any of the compatible
+base classes, I don't case which one."
+
 ## Query policies
 
 The implementation of the `query` and `copy` method families relies upon

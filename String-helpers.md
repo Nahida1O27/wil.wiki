@@ -48,7 +48,7 @@ functions:
 | `unique_bstr`                 | `make_bstr`, etc.                       | Frees with `SysFreeString`                                  |
 | `unique_hglobal_string`       | None                                    | Frees with `GlobalFree`                                     |
 | `unique_hglobal_ansistring`   | None                                    | Frees with `GlobalFree`, ANSI version                       |
-| `unique_hstring`              | See below                               | Frees with `WindowsDeleteString`                            |
+| `unique_hstring`              | None                                    | Frees with `WindowsDeleteString`                            |
 | template: `string_type`       | `make_unique_string`<string_type>, etc. | Frees with the appropriate method for the given string type |
 
 Examples:

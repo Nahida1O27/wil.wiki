@@ -64,6 +64,8 @@ auto string = wil::make_cotaskmem_string_nothrow(L"sample string");
 RETURN_IF_NULL_ALLOC(string);
 
 auto string = wil::make_unique_string<wil::unique_cotaskmem_string>(L"sample string");
+
+auto string = wil::make_unique_string<wil::unique_hstring>(L"sample string");
 ```
 
 ### HSTRING\_BUFFERs

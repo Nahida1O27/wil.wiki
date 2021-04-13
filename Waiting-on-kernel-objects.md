@@ -14,13 +14,13 @@ Individual synchronization objects typically expose methods for waiting.
 
 * To wait on an event, use the `unique_event.wait()` method.
 * To wait on a mutex and automatically release the mutex at scope exit, use the `unique_mutex.acquire` method.
-* To wait on a semaphore and automatically release atoken at scope exit, use the `unique_semaphore.acquire` method.
+* To wait on a semaphore and automatically release a token at scope exit, use the `unique_semaphore.acquire` method.
 
 # Waiting on multiple objects
 
 The `unique_handle` classes (which includes `unique_event`, `unique_mutex`, and
 `unique_semaphore`) are the same size as a kernel handle.
-This permits you to call `WaitForMultipleObjects`
+This permits you to call `WaitForMultipleObjects` and `MsgWaitForMultipleObjects`
 with conformant arrays of those objects:
 
 ```cpp

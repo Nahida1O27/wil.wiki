@@ -29,4 +29,7 @@ WaitForMultipleObjects(handles.size(), handles.data()->addressof(), TRUE, TIMEOU
 
 wil::unique_handle handles[2];
 WaitForMultipleObjects(ARRAYSIZE(handles), handles[0].addressof(), TRUE, TIMEOUT);
+
+// WRONG! The "&" operator closes the handle.
+WaitForMultipleObjects(handles.size(), &handles[0], TRUE, TIMEOUT);
 ```

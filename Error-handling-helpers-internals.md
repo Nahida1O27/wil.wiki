@@ -10,6 +10,7 @@ The return macros generally expand to
 ```cpp
 __WI_SUPPRESS_4127_S
 do {
+    ...
     if (some_condition(...)) {
         __RETURN_SOMETHING(...);
     }

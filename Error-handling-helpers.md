@@ -1359,3 +1359,4 @@ Success is deterministic; the failure callback is not.
 
 * [[Error handling customization]]
 * [[Error logging and observation]]
+* [[Error handling helpers internals]]

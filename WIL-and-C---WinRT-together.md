@@ -1,5 +1,5 @@
 [WIL](Home) and [C++/WinRT](https://docs.microsoft.com/windows/uwp/cpp-and-winrt-apis/)
-are largely independent complements to each other, but they can integrate
+are largely independent libraries which complement to each other, but they can integrate
 at a few points.
 
 To take advantage of WIL's integration with C++/WinRT, include
@@ -19,6 +19,12 @@ _before_ any C++/WinRT header files:
 ```
 
 ## Integration features
+
+- WIL and C++/WinRT can understand each other's exceptions, so that
+  a WIL exception can be caught by C++/WinRT code and vice versa.
+  If you do not enable this, then each library will treat the other
+  library's exceptions as "foreign". WIL fails fast on foreign exceptions.
+  C++/WinRT converts all foreign exceptions to `E_FAIL`.
 
 - WIL's [error handling helpers](Error-handling-helpers) can produce
   more useful log messages for uncaught C++/WinRT projected exceptions.

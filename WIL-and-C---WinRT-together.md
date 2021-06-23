@@ -1,5 +1,5 @@
 [WIL](Home) and [C++/WinRT](https://docs.microsoft.com/windows/uwp/cpp-and-winrt-apis/)
-are largely independent libraries which complement to each other, but they can integrate
+are largely independent libraries which complement each other, but they can integrate
 at a few points.
 
 To take advantage of WIL's integration with C++/WinRT, include

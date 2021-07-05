@@ -43,7 +43,7 @@ You can add to the default logging behavior by registering callback functions wi
 ### SetResultLoggingCallback
 
 ```cpp
-void wil::SetResultLoggingCallback(callback);
+void wil::SetResultLoggingCallback(CustomLoggingCallback* callback);
 ```
 
 Use `wil::SetResultLoggingCallback` to set a _process-wide_ callback function
@@ -51,7 +51,7 @@ that WIL will call each time it logs a failure. The callback returns void and
 takes a single `wil::FailureInfo` parameter that describes the failure being logged:
 
 ```cpp
-void __stdcall CustomLoggingCallback(wil::FailureInfo const& failure) noexcept;
+typedef void __stdcall CustomLoggingCallback(wil::FailureInfo const& failure) noexcept;
 ```
 
 If you're writing the top-level code of an application, you might place a call to your
@@ -90,7 +90,7 @@ int main()
 ### SetResultTelemetryFallback
 
 ```cpp
-void wil::SetResultTelemetryFallback(callback);
+void wil::SetResultTelemetryFallback(CustomTelemetryFallback *callback);
 ```
 
 If your app has a component that uploads reliability metrics, analytics, or telemetry,
@@ -100,12 +100,12 @@ This callback is syntactically similar to the one taken by `SetResultLoggingCall
 but not the same:
 
 ```cpp
-void __stdcall CustomLoggingCallback(bool alreadyReportedToTelemetry, wil::FailureInfo const& failure) noexcept;
+typedef void __stdcall CustomTelemetryFallback(bool alreadyReportedToTelemetry, wil::FailureInfo const& failure) noexcept;
 ```
  
-The difference is that the `SetResultTelemetryFallback` callback also takes a `alreadyReported` parameter.
+The difference is that the `SetResultTelemetryFallback` callback also takes a `alreadyReportedToTelemetry` parameter.
 WIL uses this parameter to tell your callback's code whether the message has already been sent up to telemetry
-via a previously registered `ThreadFailureCallback` (see below).
+via a previously registered [`ThreadFailureCallback` (see below)](#threadfailurecallback).
 
 The same warnings apply regarding race conditions when calling `SetResultTelemetryFallback`
 from multiple threads as for `SetResultLoggingCallback`.
@@ -125,17 +125,24 @@ wil::SetResultTelemetryFallback([](bool alreadyReportedToTelemetry, wil::Failure
 ### ThreadFailureCallback
 
 ```cpp
-auto wil::ThreadFailureCallback(callback);
+auto wil::ThreadFailureCallback(CustomFailureCallback* callback);
 ```
 
 Use `wil::ThreadFailureCallback` to add a _thread-local_ callback function
 that WIL will call before outputting each error handling helper log message.
-The callback takes the same form as the one accepted by `SetResultLoggingCallback`:
+The callback is similar to the one accepted by `SetResultLoggingCallback`,
+but returns a `bool` true/false flag instead of void.
 
 ```cpp
-void __stdcall CustomLoggingCallback(wil::FailureInfo const& failure) noexcept;
+typedef bool __stdcall CustomFailureCallback(wil::FailureInfo const& failure) noexcept;
 ```
-<!-- This is actually a lie to simplify the discussion. Any noexcept function that takes a wil::FailureInfo const& works, regardless of the calling convention or return type. -->
+<!-- This is actually a lie to simplify the discussion. Any noexcept function that takes a wil::FailureInfo const& and returns a bool works, regardless of the calling convention or return type. -->
+
+Return true from the callback when you want to tell the process's
+[`SetResultTelemetryFallback`](#setresulttelemetryfallback) callback that the thread
+has already uploaded a metric or telemetry data point for the failure, so that
+your process-wide SetResultTelemetryFallback callback doesn't send a duplicate
+telemetry data point.
 
 You can register as many callbacks as you like with `ThreadFailureCallback`, and they _all_ will run;
 each call to `ThreadFailureCallback` returns an RAII object that will

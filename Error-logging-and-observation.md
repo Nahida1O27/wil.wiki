@@ -51,7 +51,7 @@ that WIL will call each time it logs a failure. The callback returns void and
 takes a single `wil::FailureInfo` parameter that describes the failure being logged:
 
 ```cpp
-typedef void __stdcall CustomLoggingCallback(wil::FailureInfo const& failure) noexcept;
+void __stdcall CustomLoggingCallback(wil::FailureInfo const& failure) noexcept;
 ```
 
 If you're writing the top-level code of an application, you might place a call to your
@@ -100,7 +100,7 @@ This callback is syntactically similar to the one taken by `SetResultLoggingCall
 but not the same:
 
 ```cpp
-typedef void __stdcall CustomTelemetryFallback(bool alreadyReportedToTelemetry, wil::FailureInfo const& failure) noexcept;
+void __stdcall CustomTelemetryFallback(bool alreadyReportedToTelemetry, wil::FailureInfo const& failure) noexcept;
 ```
  
 The difference is that the `SetResultTelemetryFallback` callback also takes a `alreadyReportedToTelemetry` parameter.
@@ -134,7 +134,7 @@ The callback is similar to the one accepted by `SetResultLoggingCallback`,
 but returns a `bool` true/false flag instead of void.
 
 ```cpp
-typedef bool __stdcall CustomFailureCallback(wil::FailureInfo const& failure) noexcept;
+bool __stdcall CustomFailureCallback(wil::FailureInfo const& failure) noexcept;
 ```
 <!-- This is actually a lie to simplify the discussion. Any noexcept function that takes a wil::FailureInfo const& and returns a bool works, regardless of the calling convention or return type. -->
 

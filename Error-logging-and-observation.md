@@ -146,7 +146,7 @@ telemetry data point.
 
 You can register as many callbacks as you like with `ThreadFailureCallback`, and they _all_ will run;
 each call to `ThreadFailureCallback` returns an RAII object that will
-automatically unregister the callback when it goes out of scope.
+automatically unregister the callback when it is destructed.
 
 #### ThreadFailureCallback example
 

@@ -134,7 +134,7 @@ The callback is similar to the one accepted by `SetResultLoggingCallback`,
 but returns a `bool` true/false flag instead of void.
 
 ```cpp
-bool __stdcall CustomFailureCallback(wil::FailureInfo const& failure) noexcept;
+bool CustomFailureCallback(wil::FailureInfo const& failure) noexcept;
 ```
 <!-- This is actually a lie to simplify the discussion. Any noexcept function that takes a wil::FailureInfo const& and returns a bool works, regardless of the calling convention or return type. -->
 
@@ -166,7 +166,7 @@ auto monitor = wil::ThreadFailureCallback([](wil::FailureInfo const &failure) no
 
 #### ThreadFailureCallback caveats
 
-The `ThreadFailureCallback` must be constructed and destructed on the same thread,
+The `ThreadFailureCallback` RAII object must be constructed and destructed on the same thread,
 and it must follow stack-like behavior: The last one constructed on a thread
 must be the first one destructed.
 If you violate this rule, you are likely to crash in

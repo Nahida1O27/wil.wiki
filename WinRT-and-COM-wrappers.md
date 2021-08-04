@@ -345,6 +345,49 @@ HRESULT Example()
     compare for equality and inequality with raw pointers and with
     `nullptr`.
 
+#### Makers and class template argument deduction
+
+Starting in C++20, you can use class template argument deduction
+for alias templates to construct a `com_ptr_t` from a raw pointer
+without having to repeat the type name.
+
+For earlier versions of C++, WIL provides
+the functions `wil::make_com_ptr`, `wil::make_com_ptr_nothrow` and
+`wil::make_com_ptr_failfast` which deduce the type name from the argument.
+
+```cpp
+// Pre-C++20 without helper
+void OnThingCreated(ILongNamedThing* rawThing)
+{
+    auto thing = wil::com_ptr<ILongNamedThing>(rawThing);
+
+    wil::com_ptr<ILongNamedThing> thing(rawThing);
+
+    RunAsync([thing = wil::com_ptr<ILongNamedThing>(rawThing)]
+      { ... });
+}
+
+// Pre-C++20 with helper
+void OnThingCreated(ILongNamedThing* rawThing)
+{
+    auto thing = wil::make_com_ptr(rawThing);
+
+    RunAsync([thing = wil::make_com_ptr(rawThing)]
+      { ... });
+}
+
+// C++20 and onward
+void OnThingCreated(ILongNamedThing* rawThing)
+{
+    auto thing = wil::com_ptr(rawThing);
+
+    wil::com_ptr thing(rawThing);
+
+    RunAsync([thing = wil::com_ptr(rawThing)]
+      { ... });
+}
+```
+
 ### wil::com\_ptr\_t vs Microsoft::WRL::ComPtr
 
 wil::com\_ptr\_t supports exceptions and failfast that enables concise

@@ -46,3 +46,85 @@ _before_ any C++/WinRT header files:
     C++/WinRT projection object, just like the [`convert_from_abi` example 
     function](https://docs.microsoft.com/en-us/windows/uwp/cpp-and-winrt-apis/interop-winrt-abi#convert_from_abi-function)
     on docs.microsoft.com.
+
+## `capture_interop`
+
+`wil::capture_interop` extends `winrt::capture` for the specific case of Windows Runtime interop interfaces.
+
+It takes two forms, depending on whether you are capturing from a factory interop interface or from an instance interop interface.
+
+### Factory form
+
+```cpp
+template<typename WinRTResult, typename WinRTFactory = WinRTResult, typename Interface, typename... InterfaceArgs, typename... Args>
+auto capture_interop(HRESULT(__stdcall Interface::* method)(InterfaceArgs...), Args&&... args);
+```
+
+Most of the template parameters are defaulted or deduced. Only the `WinRTResult` is mandatory.
+
+* The `WinRTResult` is the type of the object you are trying to obtain.
+* The `WinRTFactory` is the type of the factory from which to get it. It defaults to the `WinRTResult`.
+* The remaining types are deduced from the member function pointer.
+
+The factory-form `capture_interop` method does the following:
+
+* Creates the factory object corresponding to `WinRTFactory`.
+* Queries it for the interface whose member function pointer you passed as a parameter.
+* Calls the method you passed as a parameter, with the optional arguments you passed as the subsequent parameters.
+* Captures the result into an object of type `WinRTResult` and returns it.
+
+Capturing from a factory interop interface corresponds to calling a Windows Runtime static method.
+For example, the `InputPane` Windows Runtime class factory supports this method
+```cpp
+HRESULT IInputPaneInterop::GetForWindow(HWND hwnd, REFIID riid, void** ppv);
+```
+
+to allow an `InputPane` to be produced from a Win32 window handle.
+You can use it with `capture_interop` like this:
+
+```cpp
+winrt::InputPane inputPane = wil::capture_interop<winrt::InputPane>(&IInputPaneInterop::GetForWindow, hwnd);
+```
+
+If the method's output is different from the factory type, specify the factory type
+as the second template parameter.
+
+```cpp
+winrt::IAsyncAction action = wil::capture_interop<winrt::IAsyncAction, winrt::AccountsSettingsPane>
+                              (&IAccountsSettingsPaneInterop::ShowAddAccountForWindow, hwnd);
+```
+
+### Instance form
+
+```cpp
+ template<typename WinRTResult, typename Interface, typename... InterfaceArgs, typename... Args>
+ auto capture_interop(winrt::Windows::Foundation::IUnknown const& o, HRESULT(__stdcall Interface::* method)(InterfaceArgs...), Args&&... args)
+```
+
+Most of the template parameters are defaulted or deduced. Only the `WinRTResult` is mandatory.
+
+* The `WinRTResult` is the type of the object you are trying to obtain.
+* The remaining types are deduced from the member function pointer.
+
+The instance-form `capture_interop` method does the following:
+
+* Queries the first parameter for the interface whose member function pointer you passed as a parameter.
+* Calls the method you passed as the second parameter, with the optional arguments you passed as the subsequent parameters.
+* Captures the result into an object of type `WinRTResult` and returns it.
+
+Capturing from an instance interop interface corresponds to calling a Windows Runtime instance method.
+
+For example, the `UserActivitySession` Windows Runtime object supports this method
+
+```cpp
+IUserActivityInterop::CreateSessionForWindow(HWND hwnd, REFIID riid, void** ppv);
+```
+
+to create a `UserActivitySession` from a `UserActivity` given a window handle.
+You can use it with `capture_interop` like this:
+
+```cpp
+winrt::UserActivity activity = /* initialize from somewhere */;
+winrt::UserActivitySession session = wil::capture_interop<winrt::UserActivitySession>
+                                         (activity, &IUserActivityInterop::CreateSessionForWindow, hwnd);
+```

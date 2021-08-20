@@ -127,7 +127,7 @@ not a runtime error.
 
 ```cpp
 bool wil::g_fResultSupportStdException = true;
-bool wil::g_fResultFailFastUnknownExceptions = false;
+bool wil::g_fResultFailFastUnknownExceptions = true;
 ```
 
 If you don't want WIL to recognize `std::exception`, then

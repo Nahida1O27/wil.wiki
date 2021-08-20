@@ -1007,10 +1007,11 @@ See [[Custom exception types|Error handling customization]]
 for further details.
 
 Any unsupported exception type that does not itself derive from
-std::exception will fail-fast. These are typically the result of
+std::exception will fail-fast by default. These are typically the result of
 accidents such as `throw E_FAIL;` where the caller mistakenly just
-throws an error code or a non-exception based object (these are
-generally programming errors).
+throws an error code or a non-exception based object. These are
+generally programming errors. (See [[Error handling customization]]
+to alter the default fail-fast behavior.)
 
 Exception guards (other than noexcept or explicit fail fast) are not
 generally recommended for constructors or destructors. Dealing with

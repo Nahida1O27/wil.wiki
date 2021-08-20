@@ -121,10 +121,9 @@ for a description of the exceptions that WIL supports by default.
 See [Custom exception types](#custom-exception-types) for
 information on adding support for your custom exception types.
 
-If an exception goes unrecognized, WIL behaves as follows:
-
-* The `HRESULT` is `HRESULT_FROM_WIN32(ERROR_UNHANDLED_EXCEPTION)`.
-* The debug text is normally empty, but by default, WIL will use the `std::exception::what()` string for `std::exception`-derived classes.
+If an exception goes unrecognized, WIL fails-fast by default,
+because throwing an unrecognized exception is a programming error,
+not a runtime error.
 
 ```cpp
 bool wil::g_fResultSupportStdException = true;
@@ -134,8 +133,12 @@ bool wil::g_fResultFailFastUnknownExceptions = false;
 If you don't want WIL to recognize `std::exception`, then
 set `wil::g_fResultSupportStdException` to `false`.
 
-If you want WIL to fail fast when an unknown exception is detected,
-set `wil::g_fResultFailFastUnknownExceptions` to true.
+If you don't want WIL to fail fast when an unknown exception is detected,
+set `wil::g_fResultFailFastUnknownExceptions` to false. In that case,
+WIL behaves as follows:
+
+* The `HRESULT` for an unrecognized exception is `HRESULT_FROM_WIN32(ERROR_UNHANDLED_EXCEPTION)`.
+* The debug text is normally empty, but by default, WIL will use the `std::exception::what()` string for `std::exception`-derived classes.
 
 ## Custom debugger detection
 

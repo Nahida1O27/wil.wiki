@@ -18,10 +18,12 @@ wil::unique_mutex m4(L"MyMutexName");
 // Standard operations:
 m1.ReleaseMutex();
 
-// Standard operations when going out of scope:
+// Release the mutex when the object goes out of scope.
+// Assumes that somebody else has already acquired the mutex.
 auto releaseOnExit = m1.ReleaseMutex_scope_exit();
 
-// Acquire mutex and release when going out of scope:
+// Acquire the mutex oureselves,
+// and release when going out of scope:
 auto releaseOnExit = m1.acquire();
 
 // Create or Open a mutex

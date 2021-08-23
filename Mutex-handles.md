@@ -22,7 +22,7 @@ m1.ReleaseMutex();
 // Assumes that somebody else has already acquired the mutex.
 auto releaseOnExit = m1.ReleaseMutex_scope_exit();
 
-// Acquire the mutex oureselves,
+// Acquire the mutex ourselves (blocking if necessary),
 // and release when going out of scope:
 auto releaseOnExit = m1.acquire();
 

@@ -128,3 +128,24 @@ winrt::UserActivity activity = /* initialize from somewhere */;
 winrt::UserActivitySession session = wil::capture_interop<winrt::UserActivitySession>
                                          (activity, &IUserActivityInterop::CreateSessionForWindow, hwnd);
 ```
+
+## `resume_foreground`
+
+The built-in C++/WinRT `winrt::resume_foreground` function contains a number of defects.
+WIL provides a replacement that avoids many of the pitfalls.
+
+The WIL version throws the
+`winrt::hresult_error(HRESULT_FROM_WIN32(ERROR_NO_TASK_QUEUE))`
+exception if it detects that the coroutine failed to resume
+on the dispatcher.
+(The C++/WinRT version either hangs the coroutine or resumes execution on the wrong thread.)
+
+The WIL version supports the following dispatchers:
+
+* Windows.UI.Core.CoreDispatcher
+* Windows.System.DispatcherQueue
+* Microsoft.System.DispatcherQueue
+* Microsoft.UI.Dispatching.DispatcherQueue
+
+Support for other dispatchers can be added by specializing the `dispatcher_traits`
+traits type.

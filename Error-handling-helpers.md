@@ -403,6 +403,27 @@ void Something()
         return S_OK;
     }();
 }
+
+// This function is documented as returning 0 on failure
+// and recording the reason in SetLastError().
+int CalculateSomething()
+{
+    int result = 0;
+    // ignore these failures, best effort
+    HRESULT hr = [&]
+    {
+        RETURN_IF_FAILED(PRepare());
+        RETURN_IF_FAILED_EXPECTED(Calculate());
+        RETURN_IF_FAILED(GetResult(&result));
+        return S_OK;
+    }();
+    if (FAILED(hr))
+    {
+        result = 0;
+    }
+    SetLastError(hr);
+    return result;
+|
 ```
 
 **Example**: Collecting an error code from a sequence of calls that are

@@ -1100,6 +1100,29 @@ catch (...) /* `...` is the catch-all handler */
 }
 ```
 
+If the function must not throw exceptions,
+and it does not return `HRESULT`,
+you can use a custom `catch` block to transform the exception to the desired return value.
+
+```cpp
+// This function is documented as returning 0 if unable to calculate,
+// with the reason recorded as SetLastError.
+int CalculateSomething() try
+{
+    Prepare();
+    int result = Calculate();
+    Finish();
+    SetLastError(NO_ERROR); // in case result was validly zero
+    return result;
+}
+catch (...)
+{
+    LOG_CAUGHT_EXCEPTION();
+    SetLastError(wil::ResultFromCaughtException());
+    return 0;
+}
+```
+
 ### Function based guards
 
 WIL provides function-based exception guards, also known as exception barriers,

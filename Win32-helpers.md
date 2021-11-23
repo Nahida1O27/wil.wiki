@@ -194,7 +194,8 @@ HRESULT MyMethod()
         RETURN_IF_FAILED(::CoCreateInstance(..., IID_PPV_ARGS(&foo));
         RETURN_IF_FAILED(foo->Startup());
         g_foo = foo;
-    }, &winner);
+        return S_OK;
+    }, &winner));
     if (winner)
     {
         RETURN_IF_FAILED(g_foo->Another());

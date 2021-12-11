@@ -910,6 +910,40 @@ void OutputDebugSiteChainWatchWindowText(IUnknown* site)
 }
 ```
 
+## Com Apartment Variables
+
+Apartment variables are stored in the current COM apartment, every apartment has unique storage. When the apartment runs down the variables are released. This avoids the problems of using COM objects in global variables and enables caching of information relative to the apartment.
+
+Example usage:
+
+``` c++
+
+wil::apartment_variable<std::wstring> loggerName;
+
+std::wstring GetNewLoggerName() { /* ... */ }
+
+void LogThings() {
+    auto& name = loggerName.get_or_create(&GetNewLoggerName);
+    log_to_file(name);
+    if (log_file_getting_big())
+    {
+        name = GetNewLoggerName(); // roll over to new log file
+    }
+}
+
+void UseLogIfPresent() {
+   auto name = loggerName.get_if();
+   if (name) log_to_file(*name);
+}
+
+wil::apartment_variable<int> widgetCount;
+
+void UpdateWidgetCounter()
+{
+    ++widgetCount.get_or_create();
+}
+```
+
 ## See also
 
 * [[WinRT and COM wrappers internals]]

@@ -930,22 +930,22 @@ template<typename T> struct apartment_variable
 
 #### Methods
 
-  - `T& get_existing()` 
+  - `T& get_existing()`  
      Get current value or throw if no value has been set.
 
-  - `T& get_or_create()` 
+  - `T& get_or_create()`  
      Get current value or default-construct one on demand.
 
-  - `template<typename F> T& get_or_create(F&& f)` 
+  - `template<typename F> T& get_or_create(F&& f)`  
      Get current value or custom-construct one on demand by invoking f to get the value.
 
-   - `T* get_if()` 
+   - `T* get_if()`  
       get pointer to current value or `nullptr` if no value has been set
 
-   - `void clear()` 
+   - `void clear()`  
      Clear the value in the current apartment.
 
-   - `winrt::IAsyncAction clear_all_apartments_async()` 
+   - `winrt::IAsyncAction clear_all_apartments_async()`  
      Asynchronously clear the value in all apartments.
 
 #### Module lifetime managment

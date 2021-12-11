@@ -928,6 +928,7 @@ void LogThings() {
     if (log_file_getting_big())
     {
         name = GetNewLoggerName(); // roll over to new log file
+        loggerName.set(name);
     }
 }
 

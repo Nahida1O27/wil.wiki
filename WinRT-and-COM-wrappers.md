@@ -910,9 +910,50 @@ void OutputDebugSiteChainWatchWindowText(IUnknown* site)
 }
 ```
 
-## Com Apartment Variables
+## wil::apartment\_variable 
 
-Apartment variables are stored in the current COM apartment, every apartment has unique storage. When the apartment runs down the variables are released. This avoids the problems of using COM objects in global variables and enables caching of information relative to the apartment.
+COM apartment variables are stored in the current COM apartment, every apartment has unique storage. When the apartment runs down the variables are released. This avoids the problems (undefined behavior, crashes) of using COM objects in global variables and enables caching of information relative to the apartment. To get the same effect as a global variable, that is one instance per DLL, make sure use is always from the MTA.
+
+``` cpp
+template<typename T> struct apartment_variable
+```
+
+### Template parameters
+- `T` - The thing to be stored, a COM object (e.g. `wil::com_ptr`) or an aggregate that contains COM objects.
+
+### API Reference
+
+#### Destructor
+  - `~apartment_variable()`  
+    Releases T and the COM objects it represents. When necessary, starts and async
+    rundown of the variables stored in other apartments.
+
+#### Methods
+
+  - `T& get_existing()` 
+     Get current value or throw if no value has been set.
+
+  - `T& get_or_create()` 
+     Get current value or default-construct one on demand.
+
+  - `template<typename F> T& get_or_create(F&& f)` 
+     Get current value or custom-construct one on demand by invoking f to get the value.
+
+   - `T* get_if()` 
+      get pointer to current value or `nullptr` if no value has been set
+
+   - `void clear()` 
+     Clear the value in the current apartment.
+
+   - `winrt::IAsyncAction clear_all_apartments_async()` 
+     Asynchronously clear the value in all apartments.
+
+#### Module lifetime managment
+
+Apartment variables hosted in a COM DLL need to integrate with the `DllCanUnloadNow()` function 
+to include the ref counts contributed by C++ WinRT objects that `wil::apartment_varaible` is based on.
+This is automatic for DLLs that host C++ WinRT objects but WRL projects will need to be updated 
+to use `winrt::get_module_lock()` in the `DllCanUnloadNow()` implementation.
 
 Example usage:
 

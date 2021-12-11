@@ -101,6 +101,8 @@ The intended usage is as follows:
 | In your destructor           | Clean up everything        | Clean up everything                    | Clean up everything                    |
 | In your `ProcessShutdown()`  | N/A                        | Clean up minimal                       | Clean up minimal                       |
 
+Note, since the T is leaked, use in DLLs that can unload results in a leak when unloaded. Only use these helpers if the DLL will never unload.
+
 Minimal cleanup may consist of flushing lazy-written data.
 
 In the case of a `manually_managed_shutdown_aware_object`,

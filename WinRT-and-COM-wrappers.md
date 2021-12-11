@@ -942,6 +942,10 @@ template<typename T> struct apartment_variable
    - `T* get_if()`  
       get pointer to current value or `nullptr` if no value has been set
 
+   - `template<typename V> void set(V&& value)`  
+      Replace or create the current value, fail fasts if the value is not already stored.
+      Use this when the stored value is invalid and needs to be replaced with a new one.
+
    - `void clear()`  
      Clear the value in the current apartment.
 

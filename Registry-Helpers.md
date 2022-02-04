@@ -1,5 +1,3 @@
-# Registry Helpers
-
 ## Registry watcher
 These functions enable observing changes to registry keys
 

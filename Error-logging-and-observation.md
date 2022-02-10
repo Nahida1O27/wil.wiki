@@ -136,7 +136,7 @@ but returns a `bool` true/false flag instead of void.
 ```cpp
 bool CustomFailureCallback(wil::FailureInfo const& failure) noexcept;
 ```
-<!-- This is actually a lie to simplify the discussion. Any noexcept function that takes a wil::FailureInfo const& and returns a bool works, regardless of the calling convention or return type. -->
+<!-- Or any callable object that can be called as if by this signature. -->
 
 Return true from the callback when you want to tell the process's
 [`SetResultTelemetryFallback`](#setresulttelemetryfallback) callback that the thread
@@ -197,6 +197,11 @@ of structured exceptions:
 wil::CoCreateInstance<IGlobalOptions>(CLSID_GlobalOptions)->
     Set(COMGLB_EXCEPTION_HANDLING, COMGLB_EXCEPTION_DONOT_HANDLE_ANY);
 ```
+
+Another source of non-LIFO use is a coroutine that suspends
+with an active `ThreadFailureCallback`.
+The `ThreadFailureCallback` does not destruct even though control
+has returned to the caller, which will commonly lead to non-LIFO usage.
 
 ## GetFailureLogString - printable log message
 

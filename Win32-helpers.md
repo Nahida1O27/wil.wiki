@@ -277,6 +277,19 @@ if (sendMail)
 }
 ```
 
+The `get_module_reference_for_thread()` method holds a reference to the module of its caller, and on destruction, frees the reference with `FreeLibraryAndExitThread`. This prevents the OS from unloading the DLL while a worker thread is running.
+
+Example:
+
+```cpp
+wil::unique_handle myThread(::CreateThread(, [](auto&&...)
+{
+    auto dllRef = wil::get_module_reference_for_thread();
+    // Do work here
+    // On destruction, dllRef calls FreeLibraryAndExitThread for you
+}));
+```
+
 ## Debugging Helpers
 `wil::WaitForDebuggerPresent()` can be used to stream line debugging workflows when the process being debugged is
 not easily launched under the debugger. This includes processes launched by COM, or DLLs loaded in a surrogate process, remote debugging scenarios or processes launched with a special context that the debuggers launch feature can't re-create.

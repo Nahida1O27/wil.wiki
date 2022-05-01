@@ -14,7 +14,7 @@ All string length constants are in the `wil` namespace and have type `size_t`.
 
 | Name | Value | Meaning |
 |-|-:|-|
-| `max_path_segment_length` | 254 | Maximum length of a directory or file name. Does not include terminating null. |
+| `max_path_segment_length` | 255 | Maximum length of a directory or file name. Does not include terminating null. |
 | `max_path_length` | 259 | Maximum length of a `MAX_PATH` path. Does not include terminating null. |
 | `max_extended_path_length` | 32743 | Maximum length of an extended path. Does not include terminating null. |
 | `guid_string_buffer_length` | 39 | Size of buffer to hold a GUID string, including enclosing curly braces and terminating null. |

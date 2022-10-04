@@ -18,7 +18,7 @@ The resource wrappers library is usable by any user-mode C++ code
 through relative inclusion of Resource.h.
 
 ``` cpp
-#include <wil\Resource.h>
+#include <wil/resource.h>
 ```
 
 Note that Resource.h defines wrappers **only for types that have been
@@ -31,7 +31,7 @@ including Resource.h.
 
 ``` cpp
 #include <WinINet.h>
-#include <wil\Resource.h>
+#include <wil/resource.h>
 ```
 
 It is safe to include Resource.h multiple times. Each time will define
@@ -176,6 +176,10 @@ WindowsApiCall(ptr.addressof());
 // Swap resources between smart pointers
 ptr.swap(ptr2);
 ```
+
+The `unique_any` is exactly the same size as the wrapped type.
+This allows an array of `unique_any<T>` to be used as if it
+were an array of `T`.
 
 #### Available `unique_any` simple memory patterns
 
@@ -930,6 +934,10 @@ WindowsApiCall(ptr.reset_and_addressof());
 // Swap resources between smart pointers
 ptr.swap(ptr2);
 ```
+
+The `unique_struct` is exactly the same size as the wrapped type.
+This allows an array of `unique_struct<T>` to be used as if it
+were an array of `T`.
 
 #### Available unique\_struct resource types
 

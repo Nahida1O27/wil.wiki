@@ -1,7 +1,10 @@
 **[WIL](https://github.com/Microsoft/wil/wiki/Home) string helpers**
 perform basic string manipulations. They augment the RAII resource types
 such as `unique_cotaskmem_string`, documented in [WIL Resource Wrappers
-(RAII)](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers).
+(RAII)](https://github.com/Microsoft/wil/wiki/RAII-resource-wrappers). To 
+support a given string type, the definitions of those must precede the inclusion 
+of `wil/resource.h`. For example `#include <string>` to get support for `std::wstring` 
+and `#include <winstring.h>` to get `wil::unique_hstring`.
 
 ## wil::make\_something\_string
 

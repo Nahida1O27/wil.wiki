@@ -2,10 +2,10 @@
 are largely independent libraries which complement each other, but they can integrate
 at a few points.
 
-To take advantage of WIL's integration with C++/WinRT, include
+In versions of C++/WinRT prior to 2.0,
+WIL's integration with C++/WinRT requires that
 [`wil/cppwinrt.h`](https://github.com/microsoft/wil/blob/master/include/wil/cppwinrt.h),
-the WIL header file for C++/WinRT integration,
-_before_ any C++/WinRT header files:
+be included _before_ any C++/WinRT header files:
 
 ```cpp
 // good - WIL first
@@ -13,7 +13,7 @@ _before_ any C++/WinRT header files:
 #include <winrt/base.h>
 
 // bad - C++/WinRT first;
-// some integration features may not be turned on
+// some integration features may not be turned on in C++/WinRT versions less than 2.0
 #include <winrt/base.h>
 #include <wil/cppwinrt.h>
 ```

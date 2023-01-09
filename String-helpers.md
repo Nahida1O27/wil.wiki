@@ -174,6 +174,14 @@ wil::unique_cotaskmem_string fullName;
 RETURN_IF_FAILED(wil::str_printf_nothrow(fullName, L"%ls %ls", firstName.get(), lastName.get()));
 ```
 
+## wil::zstring\_view
+
+When C++17 is available and `stl.h` is included, WIL provides this helper class.
+A `zstring_view` is identical to a `std::string_view` except it is always null-terminated (unless empty).
+* `zstring_view` can be used for storing string literals without "forgetting" the length or that it is null-terminated.
+* A `zstring_view` can be converted implicitly to a `std::string_view` because it is always safe to use a null-terminated `string_view` as a plain string view.
+* A `zstring_view` can be constructed from a `std::string` because the data in `std::string` is null-terminated.
+
 ## See also
 
 * [[Functions returning variable-sized strings|Win32 helpers#functions-returning-variable-sized-strings]]

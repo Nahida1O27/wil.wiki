@@ -465,6 +465,11 @@ new code.
     (no fastfail version)<br>
     (no nothrow version)</p></td>
 </tr>
+<tr>
+<td><code>auto com_multi_query(IUnknown* obj)</code><br>
+<td><code>auto try_com_multi_query(IUnknown* obj)</code><br>
+</tr>
+
 </table>
 
 These are free function versions of the query and copy methods. They

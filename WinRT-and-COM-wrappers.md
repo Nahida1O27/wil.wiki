@@ -589,10 +589,13 @@ with a null pointer (for `com_weak_copy_nothrow`).
 
 The object creation helpers follow these patterns:
 
-* `com_ptr<Interface> CoCreateInstance<Class, Interface>(DWORD dwClsContext)`
-* `com_ptr<Interface> CoCreateInstance<Interface>(REFCLSID rclsid, DWORD dwClsContext)`
-* `com_ptr<Interface> CoGetClassObject<Class, Interface>(DWORD dwClsContext)`
-* `com_ptr<Interface> CoGetClassObject<Interface>(REFCLSID rclsid, DWORD dwClsContext)`
+* `com_ptr<Interface> CoCreateInstance<Class, Interface>(CLSCTX clsCtx = CLSCTX_LOCAL_SERVER)`
+* `com_ptr<Interface> CoCreateInstance<Interface>(REFCLSID rclsid, CLSCTX clsCtx = CLSCTX_LOCAL_SERVER)`
+* `com_ptr<Interface> CoCreateInstance<Interface>(REFCLSID rclsid, CLSCTX clsCtx = CLSCTX_LOCAL_SERVER)`
+* `com_ptr<Interface> CoGetClassObject<Class, Interface>(CLSCTX clsCtx = CLSCTX_LOCAL_SERVER)`
+* `com_ptr<Interface> CoGetClassObject<Interface>(REFCLSID rclsid, CLSCTX clsCtx = CLSCTX_LOCAL_SERVER)`
+* `auto CoCreateInstanceEx(REFCLSID clsid, CLSCTX clsCtx = CLSCTX_LOCAL_SERVER)`
+* `auto TryCoCreateInstanceEx<Interface>(REFCLSID rclsid, CLSCTX clsCtx = CLSCTX_LOCAL_SERVER)`
 
 Notes:
 

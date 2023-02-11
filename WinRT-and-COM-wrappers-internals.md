@@ -55,7 +55,7 @@ cannot have multiple base classes. Implementations can
 have multiple base classes, but it is proper to reject
 the ambiguous conversion in that case, because there is
 no way to say "Give me a pointer to any of the compatible
-base classes, I don't case which one."
+base classes, I don't care which one."
 
 ## Query policies
 

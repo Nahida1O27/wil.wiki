@@ -29,6 +29,17 @@ which is also included in `result.h`.
 
 By default, WIL error handling helpers only log error messages to the [debugger output](https://docs.microsoft.com/en-us/windows/win32/api/debugapi/nf-debugapi-outputdebugstringw). If you want to log them to an external log file or to a telemetry upload service, read the topic on [[Error logging and observation]].
 
+### Alternative return types
+
+WIL normalizes on HRESULT as its error code type. When an error handling helpers from [`wil/result_macros.h`](https://github.com/Microsoft/wil/blob/master/include/wil/result_macros.h) return an error code, it will return a HRESULT value.
+
+To ease integration with code where another error type is already the default, WIL provides additional macros that return other commonly used error types. Those are defined in separate headers.
+
+- [`wil/win32_result_macros.h`](https://github.com/Microsoft/wil/blob/master/include/wil/win32_result_macros.h) defines macros returning Win32 error codes. These macros are prefixed with `WIN32_`
+- [`wil/nt_result_macros.h`](https://github.com/Microsoft/wil/blob/master/include/wil/nt_result_macros.h) defines macros returning NTSTATUS error codes. These macros are prefixed with `NT_`
+
+Omitting the prefix, these macros have similar names and behavior as the ones detailed below.
+
 ### Integrating with C++/WinRT
 
 By default, WIL error handling helpers aren't aware of [C++/WinRT](https://docs.microsoft.com/en-us/windows/uwp/cpp-and-winrt-apis/)'s

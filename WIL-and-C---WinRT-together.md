@@ -149,3 +149,59 @@ The WIL version supports the following dispatchers:
 
 Support for other dispatchers can be added by specializing the `dispatcher_traits`
 traits type.
+
+## `winrt_conditionally_implements`
+
+This template class provides boilerplate for
+implementing a C++/WinRT object with conditional support for an interface.
+
+Assume the existence of a class "Version2" which says whether
+the IMyThing2 interface should be supported:
+
+```cpp
+struct Version2 { static bool IsEnabled(); };
+```
+
+You can wrap your `winrt::ClassT` or `winrt::implements` inside the
+`wil::winrt_conditionally_implements` and provide pairs of
+detectors and interfaces.
+
+```cpp
+struct MyThing : wil::winrt_conditionally_implements<
+    MyThingT<MyThing>,
+    Version2, IMyThing2>
+{
+    // implementation goes here
+};
+
+struct AnotherThing : wil::winrt_conditionally_implements<
+    winrt::implements<AnotherThing, IMyThing, IMyThing2>,
+    Version2, IMyThing2>
+{
+    // implementation goes here
+};
+```
+
+In the above examples, if `Version2::IsEnabled()` returns `false`, then the `QueryInterface`
+for `IMyThing2` will fail.
+
+Any interface not listed as conditional is assumed to be enabled unconditionally.
+
+You can add additional Version / Interface pairs to the template parameter list.
+Interfaces may be conditionalized on at most one Version class. If you need a
+complex conditional, create a new helper class.
+
+```cpp
+// Helper class for testing two Versions.
+struct Version2_or_greater {
+    static bool IsEnabled() { return Version2::IsEnabled() || Version3::IsEnabled(); }
+};
+
+// This implementation supports IMyThing2 if either Version2 or Version3 is enabled,
+// and supports IMyThing3 only if Version3 is enabled.
+struct MyThing : wil::winrt_conditionally_implements<MyThingT<MyThing>,
+    Version2_or_greater, IMyThing2, Version3, IMyThing3>
+{
+    // implementation goes here
+};
+```

@@ -13,6 +13,7 @@ For the coolest features, see:
 * [[WinRT and COM wrappers]]: `unique_ptr`-like wrappers for COM and WinRT classes
 * [[RAII resource wrappers]]: `unique_ptr`-like wrappers for common Windows resources (like `HANDLE`s and events)
 * [[String helpers]]: simple helper functions for working with Windows strings
+* (new!) [[Registry helpers]]: simple functions to read from, write to, and watch the registry
 
 ## Supported error handling styles
 

@@ -1,5 +1,3 @@
-# Registry helpers
-
 WIL provides basic "free function" helpers for reading, writing, and
 manipulating the registry. It also offers a basic registry watcher, for watching registry changes.
 

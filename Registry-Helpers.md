@@ -1,5 +1,5 @@
-WIL provides basic "free function" helpers for reading, writing, and
-manipulating the registry. It also offers a basic registry watcher, for watching registry changes.
+WIL **registry helpers** are basic "free function" helpers for reading, writing, and
+manipulating the registry. They also include a basic registry watcher, for watching registry changes.
 
 ```cpp
 const DWORD showTypeOverlay = wil::reg::get_value_dword(
@@ -13,7 +13,15 @@ wil::reg::set_value_dword(
     1);
 ```
 
-## Requirements
+## Usage
+
+To use WIL error handling helpers, add [wil/registry.h](https://github.com/Microsoft/wil/blob/master/include/wil/registry.h) to your C++ source file:
+
+```cpp
+#include <wil/registry.h>
+```
+
+### Requirements
 
 Some of the free functions have specific requirements:
 

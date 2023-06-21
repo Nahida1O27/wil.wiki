@@ -4,11 +4,11 @@ manipulating the registry. They also include a basic registry watcher, for watch
 ```cpp
 const DWORD showTypeOverlay = wil::reg::get_value_dword(
     HKEY_CURRENT_USER,
-    L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    LR"(Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced)",
     L"ShowTypeOverlay");
 wil::reg::set_value_dword(
     HKEY_CURRENT_USER,
-    L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    LR"(Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced)",
     L"ShowTypeOverlay",
     1);
 ```

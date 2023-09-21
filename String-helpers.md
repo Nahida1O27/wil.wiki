@@ -147,6 +147,7 @@ Remarks:
     treated the same as an empty string.
   - The `string_type` can be anything supported by
     [[string_maker]].
+  - If using a `string_type` of std::string or std::wstring and compilation fails with "'get': is not a member of 'std::basic_string<...>'" then ensure that you have an `#include <wil/stl.h>` in your sources.
 
 ## wil::str\_printf
 

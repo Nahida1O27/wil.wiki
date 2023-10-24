@@ -101,6 +101,14 @@ private:
 ```
 </details>
 
+## Usage
+
+Import `wil/cppwinrt_authoring.h`:
+
+```cpp
+#include <wil/cppwinrt_authoring.h>
+```
+
 ## Properties API
 
 | |WinRT read?|WinRT write?|Can fire property changed?|Example IDL|Notes|

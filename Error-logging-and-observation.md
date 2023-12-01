@@ -94,8 +94,8 @@ void wil::SetResultTelemetryFallback(CustomTelemetryFallback *callback);
 ```
 
 If your app has a component that uploads reliability metrics, analytics, or telemetry,
-consider using `wil::SetResultTelemetryFallback` to set a process-wide callback function
-that WIL will call to send its failure messages to this telemetry client.
+consider using `wil::SetResultTelemetryFallback` to set a per module (DLL or EXE) callback function
+that will be called as an opportunity to send failure messages to this telemetry client.
 This callback is syntactically similar to the one taken by `SetResultLoggingCallback`,
 but not the same:
 

@@ -998,6 +998,35 @@ void UpdateWidgetCounter()
 }
 ```
 
+## IEnum-style iterators
+There is a pattern that is followed by many COM interfaces known as IEnum. These interfaces expose a `Next(ULONG cElemsToFetch, T* output, ULONG* cFetched)` API, for some type T.
+Examples of these:
+- [IEnumAssocHandlers](https://learn.microsoft.com/windows/win32/api/shobjidl_core/nn-shobjidl_core-ienumassochandlers)
+- [IEnumExplorerCommand](https://learn.microsoft.com/windows/win32/api/shobjidl_core/nn-shobjidl_core-ienumexplorercommand)
+- [IEnumIDList](https://learn.microsoft.com/windows/win32/api/shobjidl_core/nn-shobjidl_core-ienumidlist)
+
+WIL provides helpers for using these interfaces as iterators:
+
+```cpp
+wil::com_ptr<IEnumAssocHandlers> enumAssocHandlers;
+wil::verify_hresult(SHAssocEnumHandlers(L".jpg", ASSOC_FILTER_RECOMMENDED, &enumAssocHandlers));
+for (const wil::com_ptr<IAssocHandler>& assocHandler : wil::make_range(enumAssocHandlers.get()))
+{
+    // do something with each assocHandler
+}
+```
+
+These iterators can also be used with algorithms:
+```cpp
+wil::com_ptr<IEnumAssocHandlers> enumAssocHandlers;
+wil::verify_hresult(SHAssocEnumHandlers(L".jpg", ASSOC_FILTER_RECOMMENDED, &enumAssocHandlers));
+auto iterator = wil::make_range(enumAssocHandlers.get());
+const auto it = std::find_if(iterator.begin(), iterator.end(), [](const wil::com_ptr<IAssocHandler>& assocHandler)
+    {
+        // some criteria on the assocHandler
+    });
+```
+
 ## See also
 
 * [[WinRT and COM wrappers internals]]

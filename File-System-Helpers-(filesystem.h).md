@@ -1,3 +1,25 @@
+## CreateFileW helpers
+Simpler use of `CreateFileW` enabled with default parameters. Functions named to describe the behavior of the flags that control the behavior.
+
+```cpp
+auto handle = wil::open_file(path.c_str());
+```
+
+The design uses "open", "create" and "truncate" to distinguish the cases that open existing files and use that creates and modifies existing files. Here is more complicated use that demonstrates the handle and error code being returned (used in success cases, so providing access to it is essential.).
+
+```cpp
+auto path = wil::ExpandEnvironmentStringsW<std::wstring>(LR"(%TEMP%\create_file_test.txt)");
+auto [fileHandle, error] = wil::try_create_new_file(path.c_str())
+```
+
+Here, are the method names that describe the semantics.
+```cpp
+auto handle = wil::create_new_file(path.c_str());
+auto handle = wil::open_or_create_file(path.c_str());
+auto handle = wil::open_or_truncate_existing_file(path.c_str());
+auto handle = wil::truncate_existing_file(path.c_str());
+```
+
 ## Folder Change Reader
 Observe changes in a folder system including the specific changes using the Win32 API `ReadDirectoryChangesW`
 

@@ -56,7 +56,7 @@ auto watcher = wil::make_folder_watcher(folder.Path().c_str(), true, wil::allCha
 Get information about a file from an open handle.
 
 ```cpp
-auto fileBasicInfo = wil::GetFileInfo<FileBasicInfo>(fileHandle);
+auto basicInfo = wil::GetFileInfo<FileBasicInfo>(fileHandle);
 ```
 
 ## Create Directory

@@ -261,10 +261,12 @@ auto watcher = wil::make_registry_watcher(HKEY_CURRENT_USER, LR"(Software\Micros
 `wil::reg::key_iterator` and `wil::reg::value_iterator` enable enumerating the contents of a registry key.
 
 ```cpp
+// Inspect the sub-keys
 for (const auto& key_data : wil::make_range(wil::reg::key_iterator{HKEY_CURRENT_USER_LOCAL_SETTINGS}, wil::reg::key_iterator{}))
 {
     key_data.name;
 }
+// Inspect the values under a key and their type
 for (const auto& key_data : wil::make_range(wil::reg::value_iterator{HKEY_CURRENT_USER_LOCAL_SETTINGS}, wil::reg::value_iterator{}))
 {
     key_data.type;

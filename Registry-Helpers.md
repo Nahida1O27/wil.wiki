@@ -2,13 +2,11 @@ WIL **registry helpers** are basic "free function" helpers for reading, writing,
 manipulating the registry. They also include a basic registry watcher, for watching registry changes.
 
 ```cpp
-const DWORD showTypeOverlay = wil::reg::get_value_dword(HKEY_CURRENT_USER,
-    LR"(Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced)",
-    L"ShowTypeOverlay");
-wil::reg::set_value_dword(HKEY_CURRENT_USER,
-    LR"(Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced)",
-    L"ShowTypeOverlay",
-    1);
+// read a value from an app configuration stored in the registry
+const auto typeOverlay = wil::reg::get_value_dword(HKEY_LOCAL_SETTINGS, LR"(Windows\FileExplorer)", L"ShowTypeOverlay");
+
+// write a value to an app configuration stored in the registry
+wil::reg::set_value_dword(HKEY_LOCAL_SETTINGS, LR"(Vendor\App)", L"Setting", 1);
 ```
 
 ## Usage

@@ -3,10 +3,11 @@ manipulating the registry. They also include a basic registry watcher, for watch
 
 ```cpp
 // read a value from an app configuration stored in the registry
-const auto typeOverlay = wil::reg::get_value_dword(HKEY_LOCAL_SETTINGS, LR"(Windows\FileExplorer)", L"ShowTypeOverlay");
+const auto typeOverlay = wil::reg::get_value_dword(HKEY_CURRENT_USER_LOCAL_SETTINGS, LR"(Windows\FileExplorer)", L"ShowFileExtensions");
 
 // write a value to an app configuration stored in the registry
-wil::reg::set_value_dword(HKEY_LOCAL_SETTINGS, LR"(Vendor\App)", L"Setting", 1);
+wil::reg::set_value_dword(HKEY_CURRENT_USER_LOCAL_SETTINGS, LR"(Vendor\App)", 
+    L"Setting", 1);
 ```
 
 ## Usage

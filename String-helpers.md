@@ -107,7 +107,7 @@ The "anything" parameter can be
 
   - `PCWSTR` (returns itself)
   - `HSTRING` (returns `WindowsGetStringRawBuffer`)
-  - `const std::wstring&` (returns `c_str()`, requires `stl.h`)
+  - `const std::wstring&` (returns `c_str()`, requires `wil/stl.h`)
   - `unique_any_t<T>` (recursively unwraps the `T`)
 
 The last rule means that you can pass, for example, a `unique_hstring`

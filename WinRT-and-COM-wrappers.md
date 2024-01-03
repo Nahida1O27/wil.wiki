@@ -1027,6 +1027,16 @@ const auto it = std::find_if(iterator.begin(), iterator.end(), [](const wil::com
     });
 ```
 
+If the type that the enumerator enumerates is IUnknown-derived, you can simply invoke `wil::make_range(foo)`.
+Otherwise, you *must* pass a type template parameter for what "smart wrapper" type will be used to hold the enumerated value, e.g. a `unique_any<T, ...>` for something like `PCIDLSIT_CHILD`:
+```cpp
+using unique_idlist = wil::unique_any<LPITEMIDLIST, decltype(&ILFree), ILFree>;
+for (const auto& pidl : wil::make_range<unique_idlist>(enumIDList.get()))
+{
+    // ...
+}
+```
+
 ## See also
 
 * [[WinRT and COM wrappers internals]]

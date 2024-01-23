@@ -950,7 +950,7 @@ ASCII to minimize binary size, but internally is printed Unicode to
 avoid loss of data from params. Use the explicit format specifier to
 avoid the ambiguity this can bring.
 
-In order to help avoid these types of errors, the definitions of the `XXXX_MSG` macros have additionally been updated to include a "dummy" call to `wprintf` which will get optimized out of the compiled binary.
+In order to help avoid these types of errors, starting in [v1.0.231028.1](https://github.com/microsoft/wil/releases/tag/v1.0.231028.1) the definitions of the `XXXX_MSG` macros have additionally been updated to include a "dummy" call to `wprintf` which will get optimized out of the compiled binary.
 This will force all major compilers to check the variadic arguments passed in to ensure that their types are consistent with the format string used.
 Because we need to call `wprintf` here (for proper validation) we must "widen" the format string passed to the macro.
 This therefore requires that the format string be a string literal, otherwise you will get a somewhat cryptic error message saying something like `error C2146: syntax error: missing ')' before identifier '...'`.

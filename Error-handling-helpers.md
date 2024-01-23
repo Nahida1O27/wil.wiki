@@ -950,6 +950,69 @@ ASCII to minimize binary size, but internally is printed Unicode to
 avoid loss of data from params. Use the explicit format specifier to
 avoid the ambiguity this can bring.
 
+In order to help avoid these types of errors, the definitions of the `XXXX_MSG` macros have additionally been updated to include a "dummy" call to `wprintf` which will get optimized out of the compiled binary.
+This will force all major compilers to check the variadic arguments passed in to ensure that their types are consistent with the format string used.
+Because we need to call `wprintf` here (for proper validation) we must "widen" the format string passed to the macro.
+This therefore requires that the format string be a string literal, otherwise you will get a somewhat cryptic error message saying something like `error C2146: syntax error: missing ')' before identifier '...'`.
+Some common errors you might see as well as possible remediations are:
+
+```
+error C4477: 'wprintf' : format string '...' requires an argument of type '...', but variadic argument N has type '...' 
+```
+This is the error message you'll see for legitimate bugs.
+E.g. using a format string of `"%s"` for a `char*`, etc.
+The fix is to pass the correct format string (e.g. `"%hs"` for the above example).
+
+```
+error C2146: syntax error: missing ')' before identifier '...' 
+```
+This is the error message that you'll see if you don't pass a string literal for the format string.
+Some examples of causes and possible fixes: 
+```c++
+// (1) Using global/constant for the format string 
+// BEFORE: 
+const char* g_FormatString = "foo"; 
+struct Globals { static const char* FormatString = "foo"; }; 
+LOG_HR_MSG(E_FAIL, g_FormatString); 
+LOG_HR_MSG(E_FAIL, Globals::FormatString); 
+// AFTER: 
+LOG_HR_MSG(E_FAIL, "%hs", g_FormatString); 
+LOG_HR_MSG(E_FAIL, "%hs", Globals::FormatString); 
+    // OR 
+#define FORMAT_STRING "foo" 
+LOG_HR_MSG(E_FAIL, FORMAT_STRING); 
+
+// (2) Using local/member variable for the format string 
+// BEFORE: 
+LOG_HR_MSG(E_FAIL, exception.what()); 
+LOG_HR_MSG(E_FAIL, m_errorMsg.c_str()); 
+// AFTER: 
+LOG_HR_MSG(E_FAIL, "%hs", exception.what()); 
+LOG_HR_MSG(E_FAIL, "%hs", m_errorMsg.c_str()); 
+
+// (3) Selecting between different format strings 
+// BEFORE: 
+LOG_HR_MSG(E_OUTOFMEMORY, fatal ? "Fatal allocation failure. Size=%zu" : "Non-fatal allocation failure. Size=%zu", size); 
+// AFTER: 
+fatal ? 
+    LOG_HR_MSG(E_OUTOFMEMORY, "Fatal allocation failure. Size=%zu", size) : 
+    LOG_HR_MSG(E_OUTOFMEMORY, "Non-fatal allocation failure. Size=%zu", size); 
+
+// (4) Using global/constant for the format string w/ args 
+// BEFORE: 
+const char* g_FormatString = "Operation failed with type %ls"; 
+LOG_HR_MSG(E_FAIL, g_FormatString, type); 
+// AFTER: 
+#define FORMAT_STRING "Operation failed with type %ls" 
+LOG_HR_MSG(E_FAIL, FORMAT_STRING, type); 
+    // OR 
+wchar_t buffer[256]; 
+::swprintf(buffer, ARRAYSIZE(buffer), g_FOrmatString, type); 
+LOG_HR_MSG(E_FAIL, "%ls", buffer);
+```
+If needed, there is also a global opt-out.
+You can build with 'WIL_NO_MSG_FORMAT_CHECKS' defined to disable the check.
+
 In general, use `XXXX_MSG` macros sparingly as they unnecessarily add
 noise to the source and grow binaries. Use them only when required to
 gain more insight on important failures.

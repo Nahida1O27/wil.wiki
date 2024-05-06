@@ -485,7 +485,7 @@ Notes on particular types above:
     `_nowait` suffix neither cancels nor waits.
 
   - A more idiomatic name for `unique_any_psid` might be
-    `unique_hlocal_sid`, as it frees the SID with `LocalFree`tand there
+    `unique_hlocal_sid`, as it frees the SID with `LocalFree` and there
     is nothing about SIDs that requires them to be allocated with
     `LocalAlloc`.
 

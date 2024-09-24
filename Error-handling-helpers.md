@@ -58,7 +58,7 @@ _before_ including any C++/WinRT header files in your source file:
 ```
 
 This will also turn on other integrations between [WIL and
-C++/WinRT together](WIL-and-C---WinRT-together).
+C++/WinRT together](WIL-and-CppWinRT-together).
 
 ## Error handling techniques
 

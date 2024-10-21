@@ -1526,6 +1526,8 @@ if (SUCCEEDED(foo->Bar(wil::out_param(ptr))))
 }
 ```
 
+For further discussion, see the "Footguns" chapter of the [std::out_ptr proposal](https://wg21.link/p1132r7#design-footguns).
+
 ### wil::detach\_to\_opt\_param
 
 This helper detaches a resource contained within a smart pointer class

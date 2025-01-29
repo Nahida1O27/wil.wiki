@@ -125,6 +125,9 @@ Key differences from std::unique\_ptr are:
     resource owned by the smart pointer)
   - Supports non-pointer resource types (DWORD tokens, etc.)
   - Supports non-null invalid values (INVALID\_HANDLE\_VALUE)
+  - `reset()` releases the previous resource _before_ setting the
+    internal pointer to `nullptr` or the new resource specified. See
+    [[this section|RAII-resource-wrappers#key-difference-in-reset-behavior]] for more details.
 
 #### Usage
 
@@ -573,6 +576,99 @@ Access levels
 
 See [[RAII Resource wrapper details]] for further
 information and even more advanced usage.
+
+#### Key difference in `reset()` behavior
+
+There is a subtle yet important difference in the behavior of
+`wil::unique_any::reset()` compared to `std::unique_ptr<T>::reset()`.
+This applies to all overloads of `wil::unique_any::reset()`. The
+currently managed resource, if any, is freed _before_ the internal
+pointer is set to the invalid value or the new value, if specified. This
+is unlike `std::unique_ptr<T>::reset()` which sets the internal pointer
+first, and then calls the deleter to free the previous resource. This
+behavior is mandated by the C++ standard, and exists to account for the
+possibility that the `std::unique_ptr<T>` itself might be destroyed as
+part of calling the deleter, and hence it would not be safe to access it
+after doing so. Unfortunately, `wil::unique_any` does not implement this
+behavior, so some care might need to be taken to avoid lifetime bugs.
+The following code exemplifies the problem and a potential solution.
+
+This code works fine:
+
+``` cpp
+#include <memory>
+
+struct SelfDeleter
+{
+    void DeleteSelf()
+    {
+        m_self.reset();
+    }
+
+    std::unique_ptr<SelfDeleter> m_self;
+};
+
+int main()
+{
+    auto self = std::make_unique<SelfDeleter>();
+    auto* selfRaw = self.get();
+    selfRaw->m_self = std::move(self);
+    selfRaw->DeleteSelf();
+}
+```
+
+Equivalent code using `wil::unique_any` crashes due to an infinite loop.
+
+``` cpp
+struct SelfDeleter;
+void DeleteSelfDeleter(SelfDeleter* self);
+
+using unique_self_deleter = wil::unique_any<SelfDeleter*, decltype(&::DeleteSelfDeleter), ::DeleteSelfDeleter>;
+
+struct SelfDeleter
+{
+    static auto Make()
+    {
+        return unique_self_deleter(new SelfDeleter());
+    }
+
+    void DeleteSelf()
+    {
+        // This becomes an infinite loop, because:
+        // 1. Deleter function is called.
+        // 2. This class' destructor is called.
+        // 3. unique_self_deleter destructor is called.
+        // 4. Pointer is still set in it, so deleter function needs to be called again.
+        // 5. Go to step 1.
+        m_self.reset();
+    }
+
+    unique_self_deleter m_self;
+};
+
+void DeleteSelfDeleter(SelfDeleter* self)
+{
+    delete self;
+}
+
+int main()
+{
+    auto self = SelfDeleter::Make();
+    auto* selfRaw = self.get();
+    selfRaw->m_self = std::move(self);
+    selfRaw->DeleteSelf();
+}
+```
+
+One fix is to move `wil::unique_any` to a local variable before resetting it.
+
+``` cpp
+void DeleteSelf()
+{
+    auto self = std::move(m_self);
+    self.reset(); // Or just let it go out of scope.
+}
+```
 
 #### Using `shared_any`, a reference counted version of `unique_any`
 

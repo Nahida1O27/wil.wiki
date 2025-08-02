@@ -98,8 +98,18 @@ template <typename... Types>
 constexpr auto make_array_of_guid();
 ```
 
-Despite the doc saying otherwise, due to a bug in `winrt::guid_of`, it does not return the correct CLSID of COM classes despite correctly specifying `__declspec(uuid("$uuid"))`. There is no other ways to automatically detect whether a class is a COM class or a WinRT class
+WIL's `register_com_server` asks users to pass CLSIDs explicitly, but spelling out the GUID for each registered type can be cumbersome. 
+`make_array_of_(uuid|guid)` are two convenience functions to help reduce the boilerplate.
 
-To that end, WIL's `register_com_server` requires users
+If your implementation type specified `__declspec(uuid("$uuid")`, use `make_array_of_uuid`. Otherwise, if you type is a WinRT classes, use `make_array_of_guid`. Using `make_array_of_guid` with type that specified `__declspec(uuid("$uuid"))` would fail a static assert.
 
-WIP
+Note that you should be aware of the consequence of specifying a default interface that is not unique (e.g. `IStringable`).
+
+#### Synchronize server lifetime with outstanding objects
+
+1. First, define `WINRT_CUSTOM_MODULE_LOCK` and include `"wil/cppwinrt_notifiable_server_lock.h"`
+2.
+```
+wil::notifiable_server_lock
+```
+TODO

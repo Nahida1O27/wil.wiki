@@ -117,7 +117,7 @@ wil::notifiable_server_lock::instance().set_notifier([]()
 ```
 You can use wil's `unique_event` and `SetEvent` for (2). See examples in the introduction.
 
-## Consideration
+## Important Note
 
 Some care needs to be taken when you create a COM server with C++/WinRT, regardless of whether you are using `wil::register_com_server`. Consider the following table.
 

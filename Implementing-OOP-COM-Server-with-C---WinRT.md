@@ -126,13 +126,13 @@ Some care needs to be taken when you create a COM server with C++/WinRT, regardl
 |how to get the CLSID|`__uuidof`|`winrt::guid_of`|`__uuidof`|
 |source of CLSID|`__declspec(uuid("$uuid"))`|guid of default interface|`__declspec(uuid("$uuid"))`|
 |`make_array_of` helper to use|`make_array_of_uuid`|`make_array_of_guid`|`make_array_of_uuid`|
-|note|N/A|make sure the runtime class isn't activatable|do not omit `__declspec(uuid("$uuid"))`|
+|note|N/A|remove any public constructor|always specify `__declspec(uuid("$uuid"))`|
 
 \* - From C++/WinRT's POV, a class implementing a COM interface and a class implementing a WinRT interface/has a runtime class base is the same as both are implemented using `winrt::implements<SomeInterface>`. This table tries to separate the two for the purpose of explanation.
 
 The contract for COM server is that the CLSID in the global registry should be unique. That is, given a CLSID, there should be only 1 assembly that can handle its create instance request.
 
-Using WinRT to implement COM server allows developers to enjoy all benefits of WinRT authoring, but some care needs to be taken to make sure that the CLSID, which when using `winrt::guid_of` is in fact is the GUID of an interface, used for registration is unique.
+Using WinRT to implement COM server allows developers to enjoy all benefits of WinRT authoring, but some care needs to be taken to make sure that the CLSID, which when obtained via `winrt::guid_of` is in fact the GUID of an interface, is unique.
 
 ### Runtime class
 
@@ -148,4 +148,6 @@ The last piece of the puzzle is to make sure your runtime class isn't activatabl
 
 ### Class implementing WinRT interface/having a runtime class base
 
-TODO
+Class implementing WinRT interface normally doesn't need to specify `__declspec(uuid("$uuid")`. However, since these classes usually implement existing interfaces. Using these interfaces as CLSID would break the CLSID uniqueness contract as anyone can implementing these interfaces.
+
+Therefore, it's strongly recommended that these classes specify `__declspec(uuid("$uuid"))` explicitly. It also follows that you should use `__uuidof` or `make_array_of_uuid` to obtain the CLSID.

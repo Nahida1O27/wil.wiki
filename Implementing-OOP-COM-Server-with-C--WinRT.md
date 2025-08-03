@@ -101,15 +101,51 @@ constexpr auto make_array_of_guid();
 WIL's `register_com_server` asks users to pass CLSIDs explicitly, but spelling out the GUID for each registered type can be cumbersome. 
 `make_array_of_(uuid|guid)` are two convenience functions to help reduce the boilerplate.
 
-If your implementation type specified `__declspec(uuid("$uuid")`, use `make_array_of_uuid`. Otherwise, if you type is a WinRT classes, use `make_array_of_guid`. Using `make_array_of_guid` with type that specified `__declspec(uuid("$uuid"))` would fail a static assert.
+If your implementation type specified `__declspec(uuid("$uuid")`, use `make_array_of_uuid`. Otherwise, if you type is a WinRT classes, use `make_array_of_guid`. Using `make_array_of_guid` with any type that specified `__declspec(uuid("$uuid"))` would fail a static assert.
 
 Note that you should be aware of the consequence of specifying a default interface that is not unique (e.g. `IStringable`).
 
 #### Synchronize server lifetime with outstanding objects
 
 1. First, define `WINRT_CUSTOM_MODULE_LOCK` and include `"wil/cppwinrt_notifiable_server_lock.h"`
-2.
+2. Wait for an event to exit the server program. Then, signal the event when there is no more outstanding objects with
 ```
-wil::notifiable_server_lock
+wil::notifiable_server_lock::instance().set_notifier([]()
+{
+  // TODO: Signal the event
+});
 ```
+You can use wil's `unique_event` and `SetEvent` for (2). See examples in the introduction.
+
+## Consideration
+
+Some care needs to be taken when you create a COM server with C++/WinRT, regardless of whether you are using `wil::register_com_server`. Consider the following table.
+
+|| COM class* | WinRT runtime class with winmd | Class implementing WinRT interface/having a runtime class base* |
+|--|--|--|--|
+|how to get the CLSID|`__uuidof`|`winrt::guid_of`|`__uuidof`|
+|source of CLSID|`__declspec(uuid("$uuid"))`|guid of default interface|`__declspec(uuid("$uuid"))`|
+|`make_array_of` helper to use|`make_array_of_uuid`|`make_array_of_guid`|`make_array_of_uuid`|
+|note|N/A|make sure the runtime class isn't activatable|do not omit `__declspec(uuid("$uuid"))`|
+
+\* - From C++/WinRT's POV, a class implementing a COM interface and a class implementing a WinRT interface/has a runtime class base is the same as both are implemented using `winrt::implements<SomeInterface>`. This table tries to separate the two for the purpose of explanation.
+
+The contract for COM server is that the CLSID in the global registry should be unique. That is, given a CLSID, there should be only 1 assembly that can handle its create instance request.
+
+Using WinRT to implement COM server allows developers to enjoy all benefits of WinRT authoring, but some care needs to be taken to make sure that the CLSID, which when using `winrt::guid_of` is in fact is the GUID of an interface, used for registration is unique.
+
+### Runtime class
+
+Runtime class are loosely defined as "class that comes with a winmd". There are two parts to make sure the registration CLSID of a runtime class is unique:
+1. Make sure the interface can only be consumed by one runtime class
+2. Make sure the runtime class can only be activated by one server
+
+Typical use case of implementing a COM server with WinRT runtime classes is that you already have an existing runtime classes, and you want to expose some of the classes via a COM server. In that case, the default interface is [guaranteed to be exclusive to the runtime class](https://learn.microsoft.com/en-us/uwp/midl-3/synthesizing-interfaces#instance-members), so you don't have to worry about whether the interface is unique to your runtime class. It always is.
+
+The last piece of the puzzle is to make sure your runtime class isn't activatable. That is, do not add any public constructor in your runtime class definition. That makes sure that your server shipping the winmd is the only assembly that can create the runtime class. Otherwise, other processes might be able to load the dll and winmd and activate the runtime class and register them.
+
+(You can also simply not ship the winmd, or put the interface in an internal winmd, depending on how you want to share the interface for consumption of the COM server)
+
+### Class implementing WinRT interface/having a runtime class base
+
 TODO

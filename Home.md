@@ -61,7 +61,7 @@ folded together on the same line.
 
 Exception-based code can cleanly interop with error-code based code
 (including ABIs or system callbacks) through the use of [exception
-guards](https://github.com/Microsoft/wil/wiki/Error-handling-helpers#Exception_Guards) defined
+guards](https://github.com/Microsoft/wil/wiki/Error-handling-helpers#exception-guards) defined
 within [WIL's Error Handling
 Helpers](https://github.com/Microsoft/wil/wiki/Error-handling-helpers).
 

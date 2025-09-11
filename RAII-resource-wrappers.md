@@ -974,7 +974,7 @@ interface:
 unique_process_information process;
 THROW_IF_WIN32_BOOL_FALSE(CreateProcessW(..., CREATE_SUSPENDED, ..., &process));
 THROW_IF_WIN32_BOOL_FALSE(ResumeThread(process.hThread));
-THROW_LAST_ERROR_IF_FALSE(WaitForSingleObject(process.hProcess, INFINITE) == WAIT_OBJECT_0);
+THROW_LAST_ERROR_IF(!WaitForSingleObject(process.hProcess, INFINITE) == WAIT_OBJECT_0);
 
 // reset_and_addressof() closes the handles before returning the address.
 THROW_IF_WIN32_BOOL_FALSE(CreateProcessW(..., &process.reset_and_addressof()));

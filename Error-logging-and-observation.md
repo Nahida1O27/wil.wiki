@@ -202,6 +202,35 @@ Another source of non-LIFO use is a coroutine that suspends
 with an active `ThreadFailureCallback`.
 The `ThreadFailureCallback` does not destruct even though control
 has returned to the caller, which will commonly lead to non-LIFO usage.
+This manifests as a crash on the _calling_ thread, rather than in
+the function that forgets to unhook its callback handler.
+
+Stop the failure callback before suspension, then resume it in each continuation:
+
+```c++
+auto myCallback = wil::ThreadFailureCallback([](auto...) { });
+THROW_IF_FAILED(Func());
+myCallback = {};
+co_await asyncMethod();
+```
+
+#### Tracelogging Activities Caveats
+
+A tracelogging Activity contains a `ThreadFailureCallback` which routes errors
+into the activity's report stream.  Thus, activities _must not_ be held across
+async operations, including in member variables, without careful handling:
+
+```c++
+auto activity = MyProvider::Activity::Start();
+activity.IgnoreCurrentThread();
+co_await asyncMethod();
+auto continuation = activity.ContinueOnCurrentThread();
+OtherMethod();
+continuation.Stop();
+activity.Stop();
+```
+
+A `WI_ASSERT` for invalid usage is available in DEBUG builds.
 
 ## GetFailureLogString - printable log message
 

@@ -291,7 +291,7 @@ wil::unique_handle myThread(::CreateThread(, [](auto&&...)
 ```
 
 ## Debugging Helpers
-`wil::WaitForDebuggerPresent()` can be used to stream line debugging workflows when the process being debugged is
+`wil::WaitForDebuggerPresent()` can be used to streamline debugging workflows when the process being debugged is
 not easily launched under the debugger. This includes processes launched by COM, or DLLs loaded in a surrogate process, remote debugging scenarios or processes launched with a special context that the debuggers launch feature can't re-create.
 
 This behavior is controlled by a registry configuration 

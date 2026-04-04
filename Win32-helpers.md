@@ -178,13 +178,15 @@ There are three functions for retrieving module and process paths. Each wraps a 
 
 ### Examples
 
+> **Note:** Using `std::wstring` as the template parameter requires `#include <wil/stl.h>`.
+
 Get the current process EXE path:
 
 ```cpp
 // As unique_cotaskmem_string (default)
 auto path = wil::GetModuleFileNameW();
 
-// As std::wstring
+// As std::wstring (requires wil/stl.h)
 auto path = wil::GetModuleFileNameW<std::wstring>();
 
 // Nothrow version

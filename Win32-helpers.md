@@ -164,6 +164,78 @@ HRESULT GetSystemDirectoryW(string_type& result) WI_NOEXCEPT;
 
 Wrapper around `GetSystemDirectoryW(buffer, bufferSize)`.
 
+## Choosing the right module/process path function
+
+There are three functions for retrieving module and process paths. Each wraps a different Win32 API and is suited to different scenarios.
+
+| Scenario | Function | Win32 API |
+|-|-|-|
+| Current process EXE path | `GetModuleFileNameW()` | `GetModuleFileNameW` |
+| This DLL's own path | `GetModuleFileNameW(GetModuleInstanceHandle())` | `GetModuleFileNameW` |
+| A specific HMODULE in the current process | `GetModuleFileNameW(hmod)` | `GetModuleFileNameW` |
+| EXE path of another process | `QueryFullProcessImageNameW(process)` | `QueryFullProcessImageNameW` |
+| A specific module in another process | `GetModuleFileNameExW(process, module)` | `GetModuleFileNameExW` |
+
+### Examples
+
+Get the current process EXE path:
+
+```cpp
+// As unique_cotaskmem_string (default)
+auto path = wil::GetModuleFileNameW();
+
+// As std::wstring
+auto path = wil::GetModuleFileNameW<std::wstring>();
+
+// Nothrow version
+wil::unique_cotaskmem_string path;
+RETURN_IF_FAILED(wil::GetModuleFileNameW(nullptr, path));
+```
+
+Get the path of the DLL this code is compiled into:
+
+```cpp
+auto dllPath = wil::GetModuleFileNameW(wil::GetModuleInstanceHandle());
+```
+
+Get the EXE path of another process (requires only `PROCESS_QUERY_LIMITED_INFORMATION` access):
+
+```cpp
+wil::unique_process_handle process(
+    OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid));
+auto exePath = wil::QueryFullProcessImageNameW<std::wstring>(process.get());
+```
+
+Get a specific module loaded in another process (requires `PROCESS_QUERY_INFORMATION | PROCESS_VM_READ`).
+The HMODULE values come from `EnumProcessModules` or `CreateToolhelp32Snapshot`:
+
+```cpp
+wil::unique_process_handle process(
+    OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, pid));
+HMODULE modules[1024];
+DWORD needed;
+if (EnumProcessModules(process.get(), modules, sizeof(modules), &needed))
+{
+    for (DWORD i = 0; i < (needed / sizeof(HMODULE)); i++)
+    {
+        auto name = wil::GetModuleFileNameExW<std::wstring>(process.get(), modules[i]);
+    }
+}
+```
+
+### Implementation notes
+
+`GetModuleFileNameW` is a convenience wrapper that calls `GetModuleFileNameExW(nullptr, module, ...)`.
+When the `process` parameter is `nullptr`, the implementation uses the Win32 `::GetModuleFileNameW` API
+(which is significantly faster). When a process handle is provided, it uses `::GetModuleFileNameExW`.
+
+### Performance considerations
+
+For getting the current process EXE path, `GetModuleFileNameW` is ~30x faster than the alternatives
+because it reads directly from the PEB of the current process rather than going through a process handle.
+Prefer `GetModuleFileNameW(nullptr)` over `GetModuleFileNameExW(GetCurrentProcess(), nullptr)` or
+`QueryFullProcessImageNameW(GetCurrentProcess())` when querying the current process.
+
 ## One-time initialization
 
 The one-time-initialization helper function performs an action the first time it is called, and does nothing on subsequent calls.

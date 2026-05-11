@@ -298,6 +298,12 @@ destructible](http://en.cppreference.com/w/cpp/types/is_destructible).
 <td><p>(none currently defined)</p></td>
 </tr>
 <tr class="even">
+<td><p><code>UnmapViewOfFile</code></p></td>
+<td><p><code>unique_mapview_ptr</code><T></p></td>
+<td><p>(none currently defined)</p></td>
+<td><p>(none currently defined)</p></td>
+</tr>
+<tr class="odd">
 <td><p><code>SecureZeroMemory</code> + <code>LocalFree</code></p></td>
 <td><p><code>unique_hlocal_secure_ptr</code><T><br />
 <code>unique_hlocal_secure_ptr&lt;T[]&gt;</code></p></td>
@@ -308,7 +314,7 @@ destructible](http://en.cppreference.com/w/cpp/types/is_destructible).
 <code>make_unique_hlocal_secure_failfast&lt;T[]&gt;(size)</code><br />
 <code>make_unique_hlocal_secure&lt;T[]&gt;(size)</code></p></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><p><code>SecureZeroMemory</code> + <code>CoTaskMemFree</code></p></td>
 <td><p><code>unique_cotaskmem_secure_ptr</code><T><br />
 <code>unique_cotaskmem_secure_ptr&lt;T[]&gt;</code></p></td>

@@ -655,6 +655,93 @@ Can be changed as follows to enable logging.
 hr = LOG_IF_FAILED(GetCallerProcessId(&processId));
 ```
 
+### Retrieving the origin of a failure
+
+**Use case: an error of hard-to-determine origin.** As a failure
+propagates up a call stack, each layer may re-log, wrap, or replace the
+original error. Usually the surfaced `HRESULT` still points clearly
+enough at the cause — but sometimes it reaches a boundary as a generic
+error (`E_FAIL`) that is disconnected from where the problem actually
+started, several frames (or DLLs) down. When you have such an error and
+can't tell where it originated, `wil::ThreadErrorContext` lets you
+recover the **originating** failure — its `HRESULT`, file, line,
+function, and return address — for a scoped region of code.
+
+WIL records every failure raised through its macros (`THROW_*`,
+`RETURN_*`, `LOG_*`, …) into a small per-thread history.
+`ThreadErrorContext` is an RAII object: its constructor marks a point in
+time on the current thread, and its `GetLastError` method reports
+failures recorded **after** that point.
+
+``` cpp
+wil::ThreadErrorContext errorContext;
+
+if (FAILED(DoLayeredWork())) // fails deep inside, occasionally surfaces as a generic error
+{
+    // Most recent failure in scope (usually the generic, top-level one):
+    wil::FailureInfo latest{};
+    if (errorContext.GetLastError(latest))
+    {
+        // latest.hr, latest.pszFile, latest.uLineNumber, latest.returnAddress, ...
+    }
+
+    // Filtering by a specific HRESULT walks back to the *oldest* (deepest)
+    // frame that first reported it — the true point of origin:
+    wil::FailureInfo origin{};
+    if (errorContext.GetLastError(origin, E_ACCESSDENIED))
+    {
+        // origin points at the root cause, not the laundered surface error.
+    }
+}
+```
+
+Passing no `matchRequirement` — an optional parameter that defaults to
+`S_OK` — returns the **most recent** failure; passing a specific
+`HRESULT` returns the **earliest** matching failure since construction,
+which is how you attribute a re-logged error back to its source.
+
+Inside a `catch` block, use `GetCaughtExceptionError` instead to obtain
+the origin of the exception currently being handled.
+
+``` cpp
+wil::ThreadErrorContext errorContext;
+try
+{
+    DoWork();
+}
+catch (...)
+{
+    wil::FailureInfo origin{};
+    if (errorContext.GetCaughtExceptionError(origin))
+    {
+        // Report origin to telemetry, then rethrow / convert as usual.
+    }
+    throw;
+}
+```
+
+#### This is a diagnostic aid only — never drive behavior from it
+
+**Do not** use the retrieved `FailureInfo` (or its `hr`) to make
+control-flow decisions such as retries, fallbacks, or branching. The
+captured data is **best-effort and unreliable**:
+
+  - Only failures that flow through WIL macros are recorded. A function
+    that returns a raw `HRESULT` without a WIL macro, or fails via some
+    other mechanism, leaves nothing to find.
+  - The per-thread history is a small ring buffer; unrelated failures
+    raised in the same scope can push out the one you care about.
+  - Attribution across module boundaries depends on each module using a
+    compatible WIL error store, which is not guaranteed.
+
+Use it strictly to enrich diagnostics and telemetry (logging the true
+origin of a failure for later human inspection), never as an input to
+program logic. This is exactly how WIL itself uses it internally: a
+feature-health/telemetry layer wraps an operation in a
+`ThreadErrorContext` and, on failure, records the originating
+`FailureInfo` for reporting — it never alters what the operation
+returns.
+
 ## Macro reference
 
 This is a walkthrough of the different types of **error handling
